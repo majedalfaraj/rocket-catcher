@@ -4,7 +4,7 @@ document.querySelectorAll('header nav a').forEach(a=>{if(a.getAttribute('href')=
 // Section list beside the column on wide screens, with the current section highlighted.
 {
   const heads=[...document.querySelectorAll('section[id] h2')];
-  if(heads.length>2){
+  if(heads.length>2 && !document.querySelector('.hero-band')){
     const side=document.createElement('aside');side.className='side';
     side.innerHTML='<p>On this page</p>';
     const links=heads.map(h=>{const a=document.createElement('a');a.href='#'+h.closest('section').id;a.textContent=h.textContent;side.appendChild(a);return a;});
