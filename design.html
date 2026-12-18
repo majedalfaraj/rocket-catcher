@@ -5,7 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Design - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
+<meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -43,7 +44,7 @@
 <div class="text">
 <h2>Design trade-offs</h2>
 <ul>
-<li><b>Prediction over reaction:</b> sensing and actuation delays mean the arm must aim at the rocket's future position.</li><li><b>Simplicity over capability:</b> methods that run at camera rate without training data were preferred to learned ones.</li><li><b>Safety over speed:</b> conservative limits accept lag on wide swings in exchange for operation without faults.</li><li><b>Rejected approaches:</b> a second fixed camera, timing the grasp to the swing's turning point, an curved approach and higher gains.</li></ul>
+<li><b>Prediction over reaction:</b> sensing and actuation delays mean the arm must aim at the rocket's future position.</li><li><b>Simplicity over capability:</b> methods that run at camera rate without training data were preferred to learned ones.</li><li><b>Safety over speed:</b> conservative limits accept lag on wide swings in exchange for operation without faults.</li><li><b>Rejected approaches:</b> a second fixed camera, timing the grasp to the swing's turning point, a curved approach and higher gains.</li></ul>
 <p class="apxlink">Gain history: <a href="appendix.html#B">Appendix B</a></p>
 </div>
 <div class="media">
@@ -51,7 +52,7 @@
 </div>
 </section>
 </div></div>
-<main class="wrap">
+<div class="wrap">
 <section class="s" id="2d">
 <div class="text">
 <h2>Robustness, durability and efficiency</h2>
@@ -59,10 +60,11 @@
 <li><b>Graceful degradation:</b> on any fault condition the arm slows, backs off or retries rather than stopping abruptly.</li><li><b>Durability:</b> no custom hardware is used, and contact is limited to a short, slow push on a foam body.</li><li><b>Efficiency:</b> a single sensor and a fast control loop, though speed limits sit well below the arm's capability.</li></ul>
 </div>
 <div class="media">
-<div class="tbl"><table><thead><tr><th>Failure mode</th><th>Mitigation</th><th>Parameter</th></tr></thead><tbody><tr><td>Acceleration fault</td><td>Ramp every joint speed command</td><td>0.048 rad/s max change per command</td></tr><tr><td>Joint limit</td><td>Stop the joint early</td><td>10° before the limit</td></tr><tr><td>Singular pose</td><td>Slow the joints down</td><td>Down to 40% speed</td></tr><tr><td>Stale camera pose</td><td>Drop the frame</td><td>Pose more than 40 ms off</td></tr><tr><td>Outlier detection</td><td>Kalman filter gate</td><td>Rejects the worst 0.1%</td></tr><tr><td>Rocket lost</td><td>Back off, then go home</td><td>10 cm back; home after 3 s</td></tr><tr><td>Missed grasp</td><td>Back off, check, reopen</td><td>After every close</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Failure mode</th><th>Mitigation</th><th>Parameter</th></tr></thead><tbody><tr><td>Acceleration fault</td><td>Ramp every joint speed command</td><td>0.048 rad/s max change per command (3.0 rad/s² × 16 ms)</td></tr><tr><td>Joint limit</td><td>Stop the joint early</td><td>10° before the limit</td></tr><tr><td>Singular pose</td><td>Slow the joints down</td><td>Down to 40% speed</td></tr><tr><td>Stale camera pose</td><td>Drop the frame</td><td>Pose more than 40 ms off</td></tr><tr><td>Outlier detection</td><td>Kalman filter gate</td><td>Rejects the worst 0.1%</td></tr><tr><td>Rocket lost</td><td>Back off, then go home</td><td>10 cm back; home after 3 s</td></tr><tr><td>Missed grasp</td><td>Back off, check, reopen</td><td>After every close</td></tr></tbody></table></div>
 </div>
 </section>
-</main>
+</div>
+<div class="wrap pager"><a href="index.html">&larr; Introduction</a><a href="implementation.html">Implementation &rarr;</a></div>
 <footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
 <script src="assets/js/site.js"></script>
 </body>

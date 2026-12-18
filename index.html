@@ -5,7 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Introduction - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
+<meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -14,49 +15,54 @@
 <div class="page-top">
 <div>
 <h1>Introduction</h1>
-<p>Most robot grasping tasks assume the object is sitting still. We set out to do the harder version: a UR7e arm that autonomously catches a foam rocket while it swings on a string from a hand-held fishing rod. Inspired in part by SpaceX's launch tower catching returning boosters, the arm uses a single camera on its wrist to track the rocket, predict where it is going, and close its gripper on it while it moves in 3D space.</p>
+<p>Most robot grasping tasks assume the object is sitting still. We set out to do the harder version: a UR7e arm that autonomously catches a foam rocket while it swings on a string from a hand-held fishing rod. Inspired in part by SpaceX's launch tower catching returning boosters (see our <a href="results.html#4v">SpaceX-style test</a>), the arm uses a single camera on its wrist to track the rocket, predict where it is going, and close its gripper on it while it moves in 3D space. The final system catches a still or swinging rocket reliably and retries on its own after a miss (<a href="results.html">Results</a>).</p>
 </div>
 <figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff. After each catch the rocket is released and set in a different motion: hanging still, swinging, and moved by hand.</figcaption></figure>
 </div>
 <section class="s" id="1a">
 <div class="text">
 <h2>Goals</h2>
-<ul>
-<li>Grasp the rocket mid swing with the parallel gripper, not only when it hangs at rest.</li><li>Predict its motion even though the pivot (the rod tip) is moved by hand.</li><li>Track it in the robot's base frame with a single wrist depth camera.</li><li>Keep joint commands smooth enough that the arm never hits a protective stop.</li><li>Detect a missed grasp and retry without an operator.</li></ul>
+<p>We wanted the arm to catch the rocket while it moves, using just one camera on its wrist and the methods we learned in the course. If it missed, it should try again on its own. It also had to move smoothly enough that it would never fault. The measurable requirements are on the <a href="design.html#2a">Design</a> page.</p>
 </div>
 <div class="media">
 <figure><img alt="UR7e arm with a wrist camera and parallel gripper next to a pink foam rocket hanging on a fishing line" src="assets/img/hero/hero-annotated.jpg"/><figcaption><b>Figure 1.</b> Experimental setup. The rocket hangs from the tip of a hand-held rod, so its pivot moves and the motion is only approximately a pendulum.</figcaption></figure>
 </div>
 </section>
-<section class="s" id="1b">
-<div class="text">
-<h2>Inherent challenges</h2>
-<ul>
-<li><b>Imperfect dynamics:</b> the rocket swings about a pivot that is itself moving.</li><li><b>Latency:</b> detections arrive about 0.08 s late and the arm lags about 0.25 s, so we control on a prediction.</li><li><b>Sensing range:</b> the camera can't measure depth closer than 0.195 m, so the last 7 cm are unobserved.</li><li><b>Actuator limits:</b> sudden jumps in joint speed fault the arm, so every command is ramped.</li><li><b>Tolerance:</b> the jaws leave only about 3 cm of clearance on each side of the rocket.</li></ul>
-</div>
-<div class="media">
-<figure><img alt="Drawing of the camera's minimum depth range: the last centimetres of the approach are not measured" src="assets/img/blind-zone/blind-zone.png"/><figcaption><b>Figure 2.</b> Side view of the final approach. The depth camera cannot measure closer than 0.195 m, so the last 7 cm before contact rely on the filter’s prediction alone.</figcaption></figure>
-</div>
-</section>
+
 </main>
 <div class="band"><div class="wrap">
 <section class="s full" id="how">
 <div>
 <h2>System overview</h2>
 <ol class="steps">
-<li><b>Perception:</b> colour thresholding finds the rocket, and its depth points give a grasp point in the base frame.</li><li><b>Estimation:</b> a Kalman filter with a pendulum model predicts where the rocket will be.</li><li><b>Control:</b> feedforward plus proportional control moves the gripper; the Jacobian converts this to ramped joint speeds.</li><li><b>Grasp:</b> when the prediction is confident, the arm moves in and closes on the predicted position.</li><li><b>Recovery:</b> the arm backs off and checks; if the rocket is still on the line, it reopens and tries again.</li></ol>
+<li><a href="implementation.html#3b">Perception</a> finds the pink rocket in the wrist camera's point cloud and locates it in the robot's base frame.</li>
+<li>A Kalman filter with a pendulum model (<a href="implementation.html#3c">state estimation</a>) tracks the rocket's grasp point and predicts where it will be.</li>
+<li>The <a href="implementation.html#3f">catch planner</a> decides when to move in, and closes the jaws once the predicted capture probability reaches 0.3.</li>
+<li>A feedforward plus proportional <a href="implementation.html#3d">controller</a> moves the gripper with the rocket, and the Jacobian converts this into smooth, rate-limited joint speeds.</li>
+<li>The <a href="implementation.html#3g">state machine</a> sequences the catch, backs off to check the grasp, and reopens and retries after a miss.</li>
+</ol>
 </div>
 </section>
 </div></div>
-<main class="wrap">
+<div class="wrap">
+<section class="s" id="1b">
+<div class="text">
+<h2>Inherent challenges</h2>
+<p>The rocket swings about a pivot that is itself moving, because the rod is held by hand, so its motion is only approximately a pendulum. Each detection arrives about 0.08 s late, and the arm trails its commands by about 0.25 s. The depth camera cannot measure closer than 0.195 m, so the last 7 cm before contact are unobserved. Sudden changes in joint speed fault the arm, so every command has to change smoothly. And the jaws open to 8.5 cm around a 2.86 cm rocket, which leaves only about 2.8 cm of clearance on each side.</p>
+<p>Put together, these add up quickly. In the 0.33 s of combined delay, a rocket on a 10 cm swing can travel up to about 10 cm, which is several times the clearance, and the last part of the approach happens without depth. That is why the arm has to predict where the rocket is going.</p>
+</div>
+<div class="media">
+<figure><img alt="Drawing of the camera's minimum depth range: the last centimetres of the approach are not measured" src="assets/img/blind-zone/blind-zone.png"/><figcaption><b>Figure 2.</b> Side view of the final approach. The depth camera cannot measure closer than 0.195 m, so the last 7 cm before contact rely on the filter’s prediction alone.</figcaption></figure>
+</div>
+</section>
 <section class="s full" id="1c">
 <div class="text">
 <h2>Applications</h2>
-<ul>
-<li><b>Aerospace:</b> catching returning rocket boosters at the launch tower.</li><li><b>Manufacturing:</b> picking parts off moving conveyors or swinging hooks.</li><li><b>Space robotics:</b> capturing tumbling satellites or debris.</li><li><b>Human–robot interaction:</b> taking an object from a moving hand.</li></ul>
+<p>Predicting the motion of a moving target and grasping it despite sensing delays is relevant to several areas of robotics. Launch towers that catch returning rocket boosters, the application that inspired this project, face the same problem at a much larger scale. In manufacturing, robots pick parts from moving conveyor belts and swinging hooks. In space robotics, similar methods are used to capture tumbling satellites and debris. In human–robot interaction, a robot taking an object from a person's moving hand must track and grasp a target whose motion it cannot fully predict.</p>
 </div>
 </section>
-</main>
+</div>
+<div class="wrap pager"><span></span><a href="design.html">Design &rarr;</a></div>
 <footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
 <script src="assets/js/site.js"></script>
 </body>

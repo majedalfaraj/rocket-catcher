@@ -5,7 +5,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Appendix - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
+<meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -14,7 +15,7 @@
 <div class="page-top solo">
 <div>
 <h1>Appendix</h1>
-<ul class="toc"><li><a href="#A">A, Diagrams</a></li><li><a href="#B">B, Gain history</a></li><li><a href="#C">C, More results</a></li><li><a href="#D">D, Code and how to run it</a></li><li><a href="#E">E, References</a></li></ul>
+<ul class="toc"><li><a href="#A">A, Diagrams</a></li><li><a href="#B">B, Gain history</a></li><li><a href="#C">C, More results</a></li><li><a href="#D">D, Code and how to run it</a></li><li><a href="#E">E, References</a></li><li><a href="#F">F, Datasheets and hardware</a></li></ul>
 </div>
 </div>
 <section class="s full" id="A">
@@ -54,7 +55,7 @@
 </div>
 </details>
 <details>
-<summary>C.3 MuJoCo catch rates</summary>
+<summary>C.3 MuJoCo catch rates</summary><p><span class="chk" title="To confirm before submitting">To confirm: these 20-run rates (8 cm swing 20/20) disagree with the 300-trial Results numbers (8 cm swing 64%) and with Figure A4</span></p>
 <div class="tbl"><table>
 <thead><tr><th>Scenario (20 runs each)</th><th class="r">Caught</th><th class="r">First try</th><th class="r">Wrongly thought it held</th></tr></thead>
 <tbody>
@@ -72,7 +73,7 @@
 <h2>D. Codebase</h2>
 </div>
 <details><summary>D.1 Repository</summary>
-<div class="media three"><div class="slot">Team link Public GitHub repository (final version on main)</div></div>
+<p><a href="https://github.com/majedalfaraj/eecs106a-proj">github.com/majedalfaraj/eecs106a-proj</a> <span class="chk">To confirm: the repo is public and the final code is merged to main</span></p>
 <p>One ROS 2 package, <code>rocket_catcher</code>.</p></details>
 <details><summary>D.2 Module map</summary>
 <h3>From the course labs</h3>
@@ -118,15 +119,36 @@ source install/setup.bash</pre>
 <h2>E. References</h2>
 </div>
 <details open=""><summary>E.1 References</summary>
-<div class="tbl"><table><thead><tr><th>Reference</th><th>What we took from it</th></tr></thead><tbody>
-<tr><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Modelling the target as a pendulum and estimating its suspension point inside the Kalman filter, which became our moving pivot state.</td></tr>
-<tr><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Sizing the proportional gain from the measured delay (Kp = 3.3 for about 0.15 s) and leaving out the derivative term.</td></tr>
-<tr><td>Y. Nakamura, H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control," <i>ASME J. Dyn. Sys., Meas., Control</i> 108(3):163–171, 1986. <a href="https://doi.org/10.1115/1.3143764">doi:10.1115/1.3143764</a></td><td>Damped least squares for the Jacobian inverse, so joint speeds stay bounded near singular poses.</td></tr>
-<tr><td>EECS C106A Lab 5 and Lab 7 handouts</td><td>Perception node, HSV tuner, forward kinematics, Jacobian, velocity controller and launch files.</td></tr>
-<tr><td>ROS2 documentation</td><td>Velocity controller interface and TF lookups at an image timestamp.</td></tr>
-<tr><td>Intel RealSense D400 series datasheet</td><td>Minimum depth range, which sets the 7 cm blind zone.</td></tr>
+<div class="tbl"><table><thead><tr><th>Area</th><th>Reference</th><th>Used for</th></tr></thead><tbody>
+<tr><td>Perception</td><td>EECS C106A Lab 5 handout</td><td>Perception node, HSV tuner and launch files.</td></tr>
+<tr><td>Perception</td><td>Intel RealSense D400 series datasheet</td><td>Minimum depth range, which sets the 7 cm blind zone.</td></tr>
+<tr><td>Perception</td><td><span class="chk">To add</span></td><td></td></tr>
+<tr><td>State estimation</td><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Modelling the target as a pendulum and estimating its suspension point inside the Kalman filter.</td></tr>
+<tr><td>State estimation</td><td><span class="chk">To add</span></td><td></td></tr>
+<tr><td>Catch planning</td><td><span class="chk">To add</span></td><td></td></tr>
+<tr><td>Control</td><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Sizing the proportional gain from the measured delay and leaving out the derivative term.</td></tr>
+<tr><td>Control</td><td>Y. Nakamura, H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control," <i>ASME J. Dyn. Sys., Meas., Control</i> 108(3):163–171, 1986. <a href="https://doi.org/10.1115/1.3143764">doi:10.1115/1.3143764</a></td><td>Damped least squares for the Jacobian inverse.</td></tr>
+<tr><td>Control</td><td>EECS C106A Lab 7 handout</td><td>Forward kinematics, Jacobian and velocity controller.</td></tr>
+<tr><td>Control</td><td><span class="chk">To add</span></td><td></td></tr>
+<tr><td>Software and hardware</td><td>ROS 2 documentation</td><td>Velocity controller interface and TF lookups at an image timestamp.</td></tr>
+<tr><td>Software and hardware</td><td><span class="chk">To add</span></td><td></td></tr>
 </tbody></table></div></details></section>
+<section class="s full" id="F">
+<div class="text">
+<h2>F. Datasheets and hardware</h2>
+</div>
+<details open=""><summary>F.1 Component datasheets</summary>
+<div class="tbl"><table><thead><tr><th>Component</th><th>Datasheet</th></tr></thead><tbody>
+<tr><td>Universal Robots UR7e arm</td><td><a href="https://www.universal-robots.com/manuals/latest/en/datasheets/ur7e/">UR7e technical specification</a></td></tr>
+<tr><td>Intel RealSense D435i depth camera</td><td><a href="https://dev.realsenseai.com/docs/intel-realsense-d400-series-product-family-datasheet">RealSense D400 series datasheet</a></td></tr>
+<tr><td>Lab parallel gripper</td><td>Course lab equipment</td></tr>
+</tbody></table></div></details>
+<details open=""><summary>F.2 CAD</summary>
+<p><span class="chk">To confirm: if the team designed a camera mount or any other part, add its CAD file here. If not, say that no custom parts were designed.</span></p>
+</details>
+</section>
 </main>
+<div class="wrap pager"><a href="conclusion.html">&larr; Conclusion and Team</a><span></span></div>
 <footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
 <script src="assets/js/site.js"></script>
 </body>
