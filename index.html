@@ -9,21 +9,37 @@
 <meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800;100,600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600&amp;family=Public+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
 <header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a class="on" href="index.html">Introduction</a><a href="design.html">Design</a><a href="implementation.html">Implementation</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion and Team</a><a href="appendix.html">Appendix</a></div></nav></header>
-<section class="hero-band"><div class="hero-in">
-<div class="hero-copy">
-<h1>Rocket<br/>Catcher</h1>
-<p class="tagline">Catching a swinging rocket with a UR7e arm and a single wrist camera.</p>
-<p class="authors">Kaung Phyo Wai, Juri Ibrahim Aljohani, Faris Mohammad Babsail, Majed Alfaraj, Brandon Quandt</p>
+<div class="paper">
+<h1>Rocket Catcher</h1>
+<p class="tagline">Catching a swinging rocket with a UR7e arm and a single wrist camera</p>
+<p class="authors">Kaung Phyo Wai · Juri Ibrahim Aljohani · Faris Mohammad Babsail · Majed Alfaraj · Brandon Quandt</p>
 <p class="affil">Team 28 · EECS C106A · UC Berkeley · Fall 2026</p>
-<p class="links"><a class="primary" href="results.html">See the results</a><a href="implementation.html">How it works</a><a href="https://github.com/majedalfaraj/eecs106a-proj">Code</a></p>
+<p class="links"><a href="#demo">Video</a><a href="implementation.html">Method</a><a href="results.html">Results</a><a href="https://github.com/majedalfaraj/eecs106a-proj">Code</a></p>
+<div class="swing"><svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The rocket swings on its line. Past detections in grey, the current position in red, predicted positions in orange, and the gripper waiting at the catch point.">
+<line x1="170" y1="2" x2="380" y2="26" stroke="#16191f" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M241.9,159.4 A192.0,192.0 0 0 0 518.1,159.4" fill="none" stroke="#d5d9e0" stroke-width="1.3" stroke-dasharray="2 5"/>
+<g transform="translate(259.2,175.2) rotate(39)" opacity="0.5"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#fff" stroke="#a3a9b5" stroke-width="1.6"/></g>
+<g transform="translate(292.8,197.1) rotate(27)" opacity="0.8"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#fff" stroke="#a3a9b5" stroke-width="1.6"/></g>
+<line x1="380" y1="26" x2="341.3" y2="181.2" stroke="#16191f" stroke-width="1.2"/>
+<g transform="translate(333.6,212.3) rotate(14)" opacity="1"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#d22e3a" stroke="#d22e3a" stroke-width="1.6"/></g>
+<g transform="translate(380.0,218.0) rotate(0)" opacity="0.5"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#fff" stroke="#f07a1a" stroke-width="1.6" stroke-dasharray="4 3"/></g>
+<g transform="translate(423.2,213.1) rotate(-13)" opacity="0.8"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#fff" stroke="#f07a1a" stroke-width="1.6" stroke-dasharray="4 3"/></g>
+<g transform="translate(467.2,197.1) rotate(-27)" opacity="1"><rect x="-7.5" y="-28.0" width="15" height="56" rx="7" fill="#fff7ef" stroke="#f07a1a" stroke-width="1.6"/></g>
+<circle cx="380" cy="26" r="3.5" fill="#16191f"/>
+<path d="M505.7,181.1 H483.7 M505.7,213.1 H483.7 M505.7,181.1 V213.1" fill="none" stroke="#16191f" stroke-width="3" stroke-linecap="round"/>
+<rect x="505.7" y="188.1" width="64" height="18" rx="3" fill="#16191f"/>
+<text x="249.3" y="227.3" font-family="Saira, Arial Narrow, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#808796" text-anchor="middle">detected</text>
+<text x="322.4" y="256.9" font-family="Saira, Arial Narrow, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#d22e3a" text-anchor="middle">now</text>
+<text x="406.9" y="262.5" font-family="Saira, Arial Narrow, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#f07a1a" text-anchor="middle">predicted</text>
+<text x="529.7" y="233.1" font-family="Saira, Arial Narrow, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#16191f" text-anchor="middle">catch</text>
+</svg></div>
 </div>
-<div class="hero-media" id="demo"><figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff. After each catch the rocket is released and set in a different motion: hanging still, swinging, and moved by hand.</figcaption></figure></div>
-</div></section>
+<div class="teaser" id="demo"><figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff. After each catch the rocket is released and set in a different motion: hanging still, swinging, and moved by hand.</figcaption></figure></div>
 <main class="wrap">
 <section class="s full" id="intro" style="border-top:0">
 <div class="text">
