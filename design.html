@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Design - Rocket Catcher</title>
+<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<link href="assets/css/site.css" rel="stylesheet"/>
+</head>
+<body>
+<header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a href="index.html">Introduction</a><a class="on" href="design.html">Design</a><a href="implementation.html">Implementation</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion and Team</a><a href="appendix.html">Appendix</a></div></nav></header>
+<main class="wrap">
+<div class="page-top solo">
+<div>
+<h1>Design</h1>
+<ul>
+<li>A single RGB-D camera on the wrist drives one pipeline: detection, state estimation, catch planning and velocity control of the UR7e.</li><li>The design prioritises prediction over reaction, since the combined sensing and actuation delay exceeds what the jaw clearance tolerates.</li><li>Safety takes precedence over speed: gripper motion is capped at 0.4 m/s and 1.2 m/s² to stay within the arm's acceleration limits.</li></ul>
+</div>
+</div>
+<section class="s" id="2a">
+<div class="text">
+<h2>Design requirements</h2>
+<ul>
+<li><b>Dynamic grasping:</b> the system must close on the rocket while it moves, not merely keep it in view.</li><li><b>Safety:</b> a single protective stop ends a session, so smooth motion takes priority over speed.</li><li><b>Autonomy:</b> each attempt should end in a catch or a retry without operator input.</li><li><b>Simplicity:</b> one camera and methods covered in the course, with no external calibration.</li></ul>
+</div>
+<div class="media">
+<div class="tbl"><table><thead><tr><th>Requirement</th><th>Specification</th><th>Design implication</th></tr></thead><tbody><tr><td>Moving target</td><td>Pendulum with L = 0.84 m, period about 1.8 s</td><td>Model the swing, not a straight line</td></tr><tr><td>Grasp tolerance</td><td>28.6 mm rocket, about 3 cm of jaw clearance</td><td>Position error under ~1.5 cm at closing</td></tr><tr><td>Latency</td><td>~0.08 s camera delay, ~0.25 s arm lag</td><td>Aim where the rocket will be</td></tr><tr><td>Gentle contact</td><td>Push up to 8 cm past the rocket at 0.08 m/s</td><td>Push through, then close</td></tr><tr><td>No protective stops</td><td>Joint speed changes by at most 0.048 rad/s per command</td><td>Ramp every joint command, including stops</td></tr><tr><td>Recovery</td><td>Retry after a miss with no operator input</td><td>Check after every close</td></tr></tbody></table></div>
+</div>
+</section>
+<section class="s full" id="2b">
+<div class="text">
+<h2>System architecture</h2>
+<ul>
+<li><b>Perception:</b> HSV colour thresholding detects the rocket at ~20 Hz and locates its grasp point in the base frame.</li><li><b>Estimation:</b> a Kalman filter models the swing as a pendulum with a moving pivot and predicts the grasp point ahead in time.</li><li><b>Planning:</b> the planner times the approach and commits to closing only when the predicted catch probability exceeds 0.3.</li><li><b>Control:</b> feedforward plus proportional control sets the gripper velocity, mapped to ramped joint speeds through the Jacobian.</li><li><b>Supervision:</b> a state machine sequences search, tracking, approach, closing and verification, with automatic retry on a miss.</li></ul>
+</div>
+<figure class="bare"><img alt="System diagram: wrist camera, detector, Kalman filter, planner, controller, ramp, UR7e arm" src="assets/img/figures/0_system_slide.svg"/><figcaption><b>Figure 3.</b> Software architecture. Perception runs as its own ROS 2 node; estimation, the state machine, control and the joint speed limiter run together in a single node.</figcaption></figure>
+<figure class="bare"><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, then HOLD or RELEASE" src="assets/img/figures/0_state_machine_slide.svg"/><figcaption><b>Figure 4.</b> Catch state machine. Every close is followed by a check; a detected miss opens the gripper and returns the arm to tracking rather than ending the attempt.</figcaption></figure>
+</section>
+</main>
+<div class="band"><div class="wrap">
+<section class="s" id="2c">
+<div class="text">
+<h2>Design trade-offs</h2>
+<ul>
+<li><b>Prediction over reaction:</b> sensing and actuation delays mean the arm must aim at the rocket's future position.</li><li><b>Simplicity over capability:</b> methods that run at camera rate without training data were preferred to learned ones.</li><li><b>Safety over speed:</b> conservative limits accept lag on wide swings in exchange for operation without faults.</li><li><b>Rejected approaches:</b> a second fixed camera, timing the grasp to the swing's turning point, an curved approach and higher gains.</li></ul>
+<p class="apxlink">Gain history: <a href="appendix.html#B">Appendix B</a></p>
+</div>
+<div class="media">
+<div class="tbl"><table><thead><tr><th>Selected</th><th>Alternative</th><th>Rationale and cost</th></tr></thead><tbody><tr><td>Wrist camera (RealSense D435i)</td><td>Fixed camera</td><td>No calibration step. Cost: depth fails under ~0.2 m, so the last 7 cm are blind.</td></tr><tr><td>Colour thresholding</td><td>Learned detector</td><td>~20 Hz with no training data. Cost: sensitive to lighting.</td></tr><tr><td>Pendulum model with a moving pivot</td><td>Constant velocity</td><td>Half a second ahead: ~1 cm error vs ~7 cm (simulation).</td></tr><tr><td>Feedforward + P (Kp = 3.3)</td><td>Full PID</td><td>D amplified detection noise; I adds lag on a swinging target.</td></tr><tr><td>Damped least squares</td><td>Plain Jacobian inverse</td><td>Joint speeds stay bounded near singular poses.</td></tr><tr><td>Push 8 cm through, then close</td><td>Close at predicted contact</td><td>Closing at predicted contact landed a few cm short.</td></tr><tr><td>0.4 m/s and 1.2 m/s² caps</td><td>Faster limits</td><td>Faster joint acceleration faulted the arm in testing. Cost: lag on wide swings.</td></tr></tbody></table></div>
+</div>
+</section>
+</div></div>
+<main class="wrap">
+<section class="s" id="2d">
+<div class="text">
+<h2>Robustness, durability and efficiency</h2>
+<ul>
+<li><b>Graceful degradation:</b> on any fault condition the arm slows, backs off or retries rather than stopping abruptly.</li><li><b>Durability:</b> no custom hardware is used, and contact is limited to a short, slow push on a foam body.</li><li><b>Efficiency:</b> a single sensor and a fast control loop, though speed limits sit well below the arm's capability.</li></ul>
+</div>
+<div class="media">
+<div class="tbl"><table><thead><tr><th>Failure mode</th><th>Mitigation</th><th>Parameter</th></tr></thead><tbody><tr><td>Acceleration fault</td><td>Ramp every joint speed command</td><td>0.048 rad/s max change per command</td></tr><tr><td>Joint limit</td><td>Stop the joint early</td><td>10° before the limit</td></tr><tr><td>Singular pose</td><td>Slow the joints down</td><td>Down to 40% speed</td></tr><tr><td>Stale camera pose</td><td>Drop the frame</td><td>Pose more than 40 ms off</td></tr><tr><td>Outlier detection</td><td>Kalman filter gate</td><td>Rejects the worst 0.1%</td></tr><tr><td>Rocket lost</td><td>Back off, then go home</td><td>10 cm back; home after 3 s</td></tr><tr><td>Missed grasp</td><td>Back off, check, reopen</td><td>After every close</td></tr></tbody></table></div>
+</div>
+</section>
+</main>
+<footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

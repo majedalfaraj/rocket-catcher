@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Conclusion and Team - Rocket Catcher</title>
+<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<link href="assets/css/site.css" rel="stylesheet"/>
+</head>
+<body>
+<header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a href="index.html">Introduction</a><a href="design.html">Design</a><a href="implementation.html">Implementation</a><a href="results.html">Results</a><a class="on" href="conclusion.html">Conclusion and Team</a><a href="appendix.html">Appendix</a></div></nav></header>
+<main class="wrap">
+<div class="page-top solo">
+<div>
+<h1>Conclusion and Team</h1>
+<ul>
+<li><b>Outcome:</b> four of six requirements met, protective stops largely eliminated, and catching a moving target partly met.</li><li><b>Real arm estimate:</b> at least 4 in 5 on a still rocket or gentle swing, about 50–60% on larger swings, and 1 in 5 to 1 in 3 with irregular hand motion.</li></ul>
+</div>
+</div>
+<section class="s full" id="5a">
+<div class="text">
+<h2>Requirements review</h2>
+<div class="tbl"><table><thead><tr><th>Requirement</th><th>Specification</th><th>Outcome</th></tr></thead><tbody><tr><td>Moving target</td><td>Close on a still, swinging and rocket moved by hand</td><td><b>Partly met.</b> Reliable on a still or gently swinging rocket (at least 4 in 5), about half the time on larger swings, and 1 in 5 to 1 in 3 when the rod is moved irregularly. Simulation follows the same trend.</td></tr><tr><td>Gentle contact</td><td>Push at most 8 cm past the rocket at 0.08 m/s</td><td><b>Met.</b> The final push runs at 0.08 m/s; neither the rocket nor the gripper was damaged during testing.</td></tr><tr><td>No protective stops</td><td>Zero per session</td><td><b>Largely met.</b> Before rate limiting, three logged acceleration faults each escalated to a power off within about a second. Afterwards stops were rare: one acceleration fault, the rest near singular poses.</td></tr><tr><td>Recovery</td><td>Retry after a miss with no operator input</td><td><b>Met.</b> In one logged run the first close missed, the arm reopened and retried, and held the rocket 9.2 s after first locking on.</td></tr><tr><td>Setup</td><td>One camera, no calibration before a run</td><td><b>Met.</b> One wrist camera and a fixed start pose; only the HSV thresholds depend on lighting.</td></tr><tr><td>Course methods</td><td>HSV perception, Jacobian velocity control, frame transforms</td><td><b>Met.</b> All three form the core of the final system.</td></tr></tbody></table></div>
+</div>
+</section>
+</main>
+<div class="band"><div class="wrap">
+<section class="s full" id="5b">
+<div class="text">
+<h2>Resolved challenges</h2><div class="tbl"><table>
+<thead><tr><th>Problem</th><th>Resolution</th></tr></thead>
+<tbody><tr><td>The first design aborted all 22 logged approaches before closing, mostly on a 3 cm position check</td><td>Rebuilt on the course lab perception and control code, then redesigned around prediction</td></tr><tr><td>Detections arrived 0.08 s late while the arm lagged 0.25 s, so it chased stale positions</td><td>Pendulum model prediction and camera poses matched to the image timestamp</td></tr><tr><td>Abrupt joint speed steps caused acceleration faults, each escalating to a power off</td><td>Every joint command ramped to 0.048 rad/s per command</td></tr><tr><td>The teach pendant speed slider was left at 20%, silently scaling every command</td><td>Reset to full speed; first catch of a almost still rocket</td></tr><tr><td>A derivative term turned detection noise into arm vibration</td><td>Removed; the final controller is feedforward plus P</td></tr><tr><td>A fixed second camera saw only the rocket's base and had its view blocked by the arm</td><td>Removed; the wrist camera is the only sensor</td></tr></tbody>
+</table></div>
+<p class="apxlink">Gain history: <a href="appendix.html#B">Appendix B</a></p>
+</div>
+</section>
+</div></div>
+<main class="wrap">
+<section class="s full" id="5c">
+<div class="text">
+<h2>Limitations, workarounds and future work</h2>
+<ul>
+<li>Limitations
+          <ul>
+<li>The model assumes a 0.84 m line, so holding the rod differently throws off every prediction.</li><li>Detection uses colour alone, so any pink object in view is treated as the rocket.</li><li>The speed caps that prevent faults also make the arm fall behind on wide swings.</li><li>The arm still stops now and then near singular poses.</li></ul></li>
+<li>Workarounds
+          <ul>
+<li>The gripper does not report its state, so a timer guesses whether it is open or closed.</li><li>The 0.15 s prediction lead was tuned by hand, and the jaw depth was assumed, not measured.</li><li>The arm pushes 8 cm past the predicted point to make up for closing short, instead of fixing the cause.</li><li>A catch is judged by backing off and checking that the rocket does not reappear in view.</li></ul></li>
+<li>Future work
+          <ul>
+<li>Add a second camera, such as a side view at rocket height, so the rocket stays in view right up to the grasp.</li><li>Add a touch or force sensor to the gripper to confirm a catch directly.</li><li>Use a longer rocket to give the jaws more room for error.</li><li>Estimate the line length while running instead of setting it beforehand.</li><li>Plan start poses and paths that keep the arm away from singular poses.</li><li>Run formal trials on the real arm for each type of motion.</li></ul></li>
+</ul>
+</div>
+</section>
+<section class="s full" id="team">
+<div class="text">
+<h2>Team</h2>
+<p>Team 28, EECS C106A, Fall 2026.</p>
+</div>
+<figure><img alt="The five team members standing in front of the presentation screen" src="assets/img/team.jpg"/><figcaption>Team 28, left to right: Kaung Phyo Wai, Juri Ibrahim Aljohani, Faris Mohammad Babsail, Majed Alfaraj, Brandon Quandt.</figcaption></figure><div class="team">
+<div>
+<h4>Kaung Phyo Wai</h4>
+<ul>
+<li>[TEAM: major, year, interests]</li><li>Researched catching and tracking methods, helped test and tune the arm in the lab, made figures for the website, and presented the limitations.</li></ul>
+</div><div>
+<h4>Juri Ibrahim Aljohani</h4>
+<ul>
+<li>EECS, senior.</li><li>Synced camera data with arm position, built the safety checks and a tool to record catches, wrote tests, and presented the videos.</li></ul>
+</div><div>
+<h4>Faris Mohammad Babsail</h4>
+<ul>
+<li>Mechanical Engineering, senior; interested in robotics and entrepreneurship.</li><li>Built the rocket and rod setup, tuned the arm's speed limits so it stopped faulting, and ran and narrated the live demo.</li></ul>
+</div><div>
+<h4>Majed Alfaraj</h4>
+<ul>
+<li>EECS, senior; interested in healthcare.</li><li>Designed the overall software, the filter that predicts the rocket's swing, the catch timing and the arm controller, and presented the technical design.</li></ul>
+</div><div>
+<h4>Brandon Quandt</h4>
+<ul>
+<li>[TEAM: major, year, interests]</li><li>Researched related work and real world uses, tested the catch and retry behaviour in the lab, and presented the motivation.</li></ul>
+</div></div>
+</section>
+</main>
+<footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

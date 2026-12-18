@@ -1,0 +1,80 @@
+@font-face{font-family:"IBM Plex Sans";src:url(../fonts/IBMPlexSans.ttf);font-weight:100 700}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.65 "Open Sans",Arial,sans-serif;color:#212121;background:#fff}
+a{color:#1a5fb4}
+img,video{max-width:100%;display:block}
+.in,.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+/* banner like a Google Sites header: photo with dark overlay */
+.banner{background:linear-gradient(rgba(20,24,30,.62),rgba(20,24,30,.62)),url(../img/hero/hero-clean.jpg) center 40%/cover;color:#fff;padding:56px 0 48px}
+.banner .title{color:#fff;text-decoration:none;font-size:40px;font-weight:700;line-height:1.1}
+.banner .sub{font-size:17px;opacity:.9;margin-top:6px}
+nav{border-bottom:1px solid #ddd;background:#fff;position:sticky;top:0;z-index:5}
+nav .in{display:flex;flex-wrap:wrap;gap:4px 28px;padding-top:12px;padding-bottom:12px}
+nav a{color:#444;text-decoration:none;font-size:15px}
+nav a.on{color:#1a5fb4;font-weight:600}
+nav a:hover{color:#1a5fb4}
+
+main{display:block}
+.page-top{display:grid;grid-template-columns:5fr 6fr;gap:40px;align-items:start;padding:36px 0 8px}
+.page-top.solo{grid-template-columns:minmax(0,820px)}
+h1{font-size:32px;font-weight:700;margin:0 0 8px}
+h2{font-size:24px;font-weight:700;margin:0 0 6px}
+h3{font-size:17px;font-weight:600;margin:20px 0 6px}
+ul,ol{padding-left:1.3em;margin:8px 0}
+li{margin:4px 0}
+p{margin:10px 0}
+
+.s{display:grid;grid-template-columns:5fr 6fr;gap:40px;padding:32px 0;border-top:1px solid #e6e6e6;align-items:start}
+.s.full{grid-template-columns:minmax(0,1fr)}
+.band{background:#f4f6f8}
+.band .s{border-top:0}
+.media{display:grid;gap:18px}
+.media.two{grid-template-columns:1fr 1fr}
+.media.three{grid-template-columns:repeat(3,1fr)}
+figure{margin:0}
+figure img,figure video{width:100%}
+figcaption{font-size:14px;color:#5f6368;margin-top:6px}
+figcaption b{font-weight:600;color:#3c4043}
+.slot{aspect-ratio:16/9;background:#eceff1;color:#5f6368;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-size:15px}
+.slot.photo{aspect-ratio:4/3}
+
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid #dadce0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f3f4;font-weight:600}
+td.r,th.r{text-align:right}
+
+.mathbox{border:1px solid #dadce0;margin-top:8px}
+.mathbox .row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:8px 12px;border-bottom:1px solid #eee;font-size:15px}
+.mathbox .row:last-child{border:0}
+.mathbox .row b{font-weight:600}
+.eq{font-family:"Times New Roman",serif;font-style:italic;font-size:17px}
+
+.steps{list-style:decimal;padding-left:1.3em}
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.team .ph{aspect-ratio:1;background:#eceff1;border-radius:50%}
+.team h4{margin:10px 0 2px;font-size:16px}
+.team p,.team li{font-size:14px}
+
+.toc{columns:2}
+details{border-top:1px solid #e6e6e6;padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+pre{background:#f4f6f8;padding:12px;overflow-x:auto;font-size:13px}
+.apxlink{font-size:15px}
+footer{border-top:1px solid #ddd;margin-top:40px;padding:20px 0;color:#777;font-size:14px}
+@media(max-width:900px){.page-top,.s,.media.two,.media.three{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,1fr)}.banner .title{font-size:30px}}
+body{font-family:"IBM Plex Sans",Arial,sans-serif;color:#1d232b}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto;padding:18px 32px;border-bottom:1px solid #e5e7eb}
+.banner{background:none;color:#1d232b;padding:0}.banner .in{padding:0}
+.banner .title{color:#1d232b;font-size:20px;font-weight:600}.banner .sub{display:none}
+nav{border:0;position:static}nav .in{padding:0;gap:26px}nav a{font-size:14.5px;color:#57606a}nav a.on{color:#0b5cad;font-weight:500}
+h1{font-size:38px;font-weight:600;letter-spacing:-.01em}h2{font-size:24px;font-weight:600}
+.page-top{padding:48px 0 16px}
+.band{background:#f6f7f9}
+figure img,figure video{border-radius:6px}
+table th{background:#f6f7f9}th,td{border:0;border-bottom:1px solid #e5e7eb}table{border-top:1px solid #c9ced6}
+.slot{border-radius:6px}
+a{color:#0b5cad}
+video.portrait{max-height:640px;width:auto;max-width:100%;margin:0 auto;background:#000}
+.eqline{font-size:.95em;color:#333;margin:.6em 0 1em}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Implementation - Rocket Catcher</title>
+<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<link href="assets/css/site.css" rel="stylesheet"/>
+</head>
+<body>
+<header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a href="index.html">Introduction</a><a href="design.html">Design</a><a class="on" href="implementation.html">Implementation</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion and Team</a><a href="appendix.html">Appendix</a></div></nav></header>
+<main class="wrap">
+<div class="page-top solo">
+<div>
+<h1>Implementation</h1>
+<ul>
+<li><b>Hardware:</b> a UR7e arm with a parallel gripper and a RealSense D435i depth camera on the wrist.</li><li><b>Software:</b> a single ROS 2 package, extending the perception and control code from the course labs.</li><li><b>Pipeline:</b> detect the rocket, estimate and predict its motion, then command ramped joint speeds.</li></ul>
+</div>
+</div>
+<section class="s" id="3a">
+<div class="text">
+<h2>Hardware</h2>
+<ul>
+<li><b>Actuation:</b> joint speed commands are sent every 10–16 ms; the arm's controller enforces its own safety limits.</li><li><b>Gripper:</b> binary open/close with about 0.5 s of travel, so the close command is issued before contact.</li><li><b>Camera:</b> mounted about 13 cm above the jaws, streaming a colour point cloud at 30 Hz.</li><li><b>Blind zone:</b> no depth is returned within 0.195 m, so the final 7 cm of the approach rely on prediction.</li></ul>
+<div class="tbl"><table>
+<thead><tr><th>Part</th><th>Model</th><th>Function</th></tr></thead>
+<tbody>
+<tr><td>Robot arm</td><td>Universal Robots UR7e</td><td>Arm with six joints, driven by joint speeds</td></tr>
+<tr><td>Gripper</td><td>Lab parallel gripper</td><td>Opens or closes in about 0.5 s</td></tr>
+<tr><td>Depth camera</td><td>Intel RealSense D435i, on the wrist</td><td>Colour and depth for finding the rocket</td></tr>
+<tr><td>Target</td><td>Pink foam rocket, 28.6 × 165 mm</td><td>Hangs from a hand-held rod on 84 cm of line</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="media">
+<figure><img alt="Wrist camera above the gripper jaws holding the foam rocket" src="assets/img/hero/jaws-camera.jpg"/><figcaption><b>Figure 5.</b> End effector during the live demonstration. The camera sits above the jaws, so the rocket leaves its depth range just before the grasp.</figcaption></figure>
+</div>
+</section>
+<section class="s full" id="3b">
+<div class="text">
+<h2>Perception</h2>
+<ul>
+<li><b>Segmentation:</b> HSV thresholding isolates the pink points and is more robust to lighting changes than RGB.</li><li><b>Frame transform:</b> each cloud is transformed into the base frame, so arm motion is not mistaken for rocket motion.</li><li><b>Geometry:</b> principal component analysis gives the rocket's long axis and its top end, which stays visible longest.</li><li><b>Grasp point:</b> the target is the rocket's midpoint, 7.4 cm below the top, updated at about 20 Hz.</li><li><b>Measurement quality:</b> each detection is about 0.08 s old on arrival, with roughly 1.5 cm of noise.</li></ul>
+</div>
+<div class="media">
+<figure><img alt="Four panels: wrist camera image, pink HSV mask, chosen points with the long axis, and the grasp point marked on the rocket" src="assets/img/perception/perception-strip.png"/><figcaption><b>Figure 6.</b> Perception on a real camera frame: colour image, HSV mask, selected points with the rocket’s long axis, and the resulting grasp point.</figcaption></figure>
+</div>
+</section>
+</main>
+<div class="band"><div class="wrap">
+<section class="s" id="3c">
+<div class="text">
+<h2>Kalman filter estimation</h2>
+<ul>
+<li><b>Purpose:</b> the filter smooths the delayed, noisy detections and predicts the rocket's future position.</li><li><b>Model:</b> horizontally, the rocket is treated as a 0.84 m pendulum whose pivot drifts with the hand.</li><li><b>Model choice:</b> in simulation it is off by about 1 cm at 0.5 s ahead, against about 7 cm for straight line motion.</li><li><b>Blind zone:</b> near the jaws the filter runs on prediction alone, so its uncertainty grows until the grasp.</li><li><b>Close decision:</b> the gripper closes only if the predicted chance of capture is at least 30%.</li></ul>
+</div>
+<div class="media">
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>Operation</th><th>Parameter</th></tr></thead><tbody>
+<tr><td>Type</td><td>Linear Kalman filter with a physics model: a pendulum (small swings) sideways, a model where vertical speed decays</td><td>Not constant velocity or constant acceleration</td></tr><tr><td>State</td><td>Grasp point position (x, y, z), its velocity (x, y, z), and the pivot position (x, y)</td><td>8 values</td></tr>
+<tr><td>Predict</td><td>Advance the estimate with the pendulum model</td><td>L = 0.84 m, period ~1.8 s</td></tr>
+<tr><td>Update</td><td>Blend each detection with the prediction, weighted by their uncertainties</td><td>Camera noise ~1.5 cm</td></tr>
+<tr><td>Gate</td><td>Discard detections that are implausibly far from the prediction</td><td>Worst 0.1% rejected</td></tr>
+<tr><td>Blind zone</td><td>Predict only; uncertainty grows until the grasp</td><td>Final 7 cm</td></tr>
+</tbody></table></div>
+<p class="eqline">Update: new estimate = prediction + K × (detection − prediction), where the gain K is large when the prediction is uncertain and small when the camera is noisy.</p>
+<div class="media">
+<figure><img alt="Median prediction error against look-ahead time for the pendulum and constant-velocity models" src="assets/fig/t1b_prediction.png"/><figcaption><b>Figure 7.</b> Prediction error against how far ahead the rocket is predicted (simulation). At 0.5 s the pendulum model is off by 1.0 cm, against 7.0 cm for a constant velocity model.</figcaption></figure>
+</div>
+</div>
+</section>
+</div></div>
+<main class="wrap">
+<section class="s" id="3d">
+<div class="text">
+<h2>Control and safety</h2>
+<ul>
+<li><b>Feedforward + P:</b> the gripper tracks the predicted rocket velocity 0.15 s ahead, plus a proportional correction with Kp = 3.3.</li><li><b>Gain selection:</b> Kp = 7 caused jitter and a derivative term amplified noise, so neither I nor D is used.</li><li><b>Inverse kinematics:</b> a damped least squares Jacobian maps gripper velocity to joint speeds, stopping 10° before any joint limit.</li><li><b>Limits:</b> gripper speed is capped at 0.4 m/s and 1.2 m/s²; the arm lags its command by about 0.25 s.</li><li><b>Rate limiting:</b> joint speeds ramp at no more than 3.0 rad/s², since abrupt steps triggered protective stops.</li></ul>
+<p class="apxlink">More detail: <a href="appendix.html#B">Appendix B</a></p>
+</div>
+<div class="media">
+<figure><img alt="Control loop: Kalman filter, reference, feedforward plus P, limits, damped least squares, joint ramp and guard, UR driver, UR7e" src="assets/img/figures/3_control_loop.svg"/><figcaption><b>Figure 8.</b> Control loop. The command is the predicted rocket velocity plus a proportional correction, then limited and ramped before it reaches the arm.</figcaption></figure>
+</div>
+</section>
+</main>
+<footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Appendix - Rocket Catcher</title>
+<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<link href="assets/css/site.css" rel="stylesheet"/>
+</head>
+<body>
+<header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a href="index.html">Introduction</a><a href="design.html">Design</a><a href="implementation.html">Implementation</a><a href="results.html">Results</a><a href="conclusion.html">Conclusion and Team</a><a class="on" href="appendix.html">Appendix</a></div></nav></header>
+<main class="wrap">
+<div class="page-top solo">
+<div>
+<h1>Appendix</h1>
+<ul class="toc"><li><a href="#A">A, Diagrams</a></li><li><a href="#B">B, Gain history</a></li><li><a href="#C">C, More results</a></li><li><a href="#D">D, Code and how to run it</a></li><li><a href="#E">E, References</a></li></ul>
+</div>
+</div>
+<section class="s full" id="A">
+<div class="text">
+<h2>A. Diagrams</h2>
+</div>
+<details>
+<summary>A.1 System diagram: nodes, topics and cables</summary>
+<figure><img alt="Full system diagram: wrist camera, perception node, main catcher node with Kalman filter, state machine and controller, UR driver and gripper" loading="lazy" src="assets/img/figures/1_system.svg"/><figcaption><b>Figure A1.</b> Full system diagram, with every topic, service and transform lookup.</figcaption></figure>
+</details>
+<details>
+<summary>A.2 State machine with every transition</summary>
+<figure><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, BRAKE, HOLD, INSPECT, RELEASE, DOCK, STOP" loading="lazy" src="assets/img/figures/4_state_machine.svg"/><figcaption><b>Figure A2.</b> Complete state machine with all transition conditions. Any state can stop the arm; losing the rocket returns to search.</figcaption></figure>
+</details>
+</section>
+<section class="s full" id="B">
+<div class="text">
+<h2>B. Gain history</h2>
+</div>
+<details>
+<summary>B.1 Gain table</summary>
+<figure><img alt="Table of Kp, Ki and Kd in each version and the reason for each change" loading="lazy" src="assets/img/figures/A_gain_table.svg"/><figcaption><b>Figure A3.</b> Controller gains across design iterations. The derivative term was removed because it turned sensor noise into arm vibration.</figcaption></figure>
+</details>
+</section>
+<section class="s full" id="C">
+<div class="text">
+<h2>C. Simulation results</h2>
+</div>
+<details>
+<summary>C.1 Catch rate vs swing size</summary>
+<div class="media" style="max-width:640px"><figure><img alt="Line plot of simulated catch rate against swing amplitude" loading="lazy" src="assets/fig/t3e_amp_rate.png"/><figcaption><b>Figure A4.</b> Catch rate stays near 100% up to a 6 cm swing, then falls to about 40% at 12 cm as the rocket moves faster than the arm can follow.</figcaption></figure></div></details>
+<details>
+<summary>C.2 MuJoCo clips</summary>
+<div class="media three">
+<figure><video controls="" muted="" playsinline="" poster="assets/video/swing_catch_poster.png" preload="none"><source src="assets/video/swing_catch.mp4" type="video/mp4"/></video><figcaption>Simulated catch of an 8 cm swing.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" poster="assets/video/hand_catch_poster.png" preload="none"><source src="assets/video/hand_catch.mp4" type="video/mp4"/></video><figcaption>Simulated catch with the rod moved by hand.</figcaption></figure>
+</div>
+</details>
+<details>
+<summary>C.3 MuJoCo catch rates</summary>
+<div class="tbl"><table>
+<thead><tr><th>Scenario (20 runs each)</th><th class="r">Caught</th><th class="r">First try</th><th class="r">Wrongly thought it held</th></tr></thead>
+<tbody>
+<tr><td>Still rocket</td><td class="r">20/20</td><td class="r">20/20</td><td class="r">0</td></tr>
+<tr><td>8 cm swing</td><td class="r">20/20</td><td class="r">20/20</td><td class="r">0</td></tr>
+<tr><td>Rod moved slowly by hand</td><td class="r">18/20</td><td class="r">17/20</td><td class="r">2</td></tr>
+<tr><td>Rod moved fast by hand</td><td class="r">14/20</td><td class="r">12/20</td><td class="r">5</td></tr>
+</tbody>
+</table></div>
+<p>MuJoCo is much easier than the real arm, so these rates are not a real arm catch rate. Most failures were a false "held" verdict from the grasp check.</p>
+</details>
+</section>
+<section class="s full" id="D">
+<div class="text">
+<h2>D. Codebase</h2>
+</div>
+<details><summary>D.1 Repository</summary>
+<div class="media three"><div class="slot">Team link Public GitHub repository (final version on main)</div></div>
+<p>One ROS 2 package, <code>rocket_catcher</code>.</p></details>
+<details><summary>D.2 Module map</summary>
+<h3>From the course labs</h3>
+<div class="tbl"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>main.py</code></td><td>Control node. Extended from the Lab 7 controller to run the catch loop at about 100 Hz and ramp every joint speed command.</td></tr>
+<tr><td><code>process_pointcloud.py</code></td><td>Perception node. Adapted to transform the rocket's points into the base frame using the camera pose at the image timestamp.</td></tr>
+<tr><td><code>perception_core.py</code></td><td>HSV segmentation. Extended to crop to the workspace and find the rocket's long axis and top.</td></tr>
+<tr><td><code>controller_v5.py</code></td><td>Velocity controller. Rewritten as feedforward plus P with damped least squares and joint limit guards.</td></tr>
+<tr><td><code>kin_func_skeleton.py</code>, <code>jacobian_func_skeleton.py</code></td><td>Forward kinematics and the Jacobian, unchanged.</td></tr>
+<tr><td><code>static_tf_transform.py</code></td><td>Fixed transforms from the wrist to the camera and the fingertips, with our mount offsets.</td></tr>
+<tr><td><code>hsv_tuner.py</code></td><td>Slider window for tuning and saving the rocket's colour range, unchanged.</td></tr>
+<tr><td><code>bringup.launch.py</code></td><td>Starts the camera, perception, transforms and MoveIt. Merged from two lab launch files.</td></tr>
+</tbody></table></div>
+<h3>New</h3>
+<div class="tbl"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>kf_tracker.py</code></td><td>Kalman filter with the pendulum model; predicts the grasp point ahead of the arm's lag.</td></tr>
+<tr><td><code>catch_plan.py</code></td><td>Picks the grasp point, plans the approach within the speed limits and decides when to close.</td></tr>
+<tr><td><code>catcher_core.py</code></td><td>Ties the filter, planner and controller together each control cycle.</td></tr>
+<tr><td><code>fsm_v5.py</code></td><td>State machine and the operator keys.</td></tr>
+<tr><td><code>poses.py</code>, <code>dock.py</code></td><td>Saving and moving to named poses, and lowering a held rocket onto the table.</td></tr>
+<tr><td><code>config/catcher.yaml</code></td><td>Default settings for every module.</td></tr>
+</tbody></table></div></details>
+<details><summary>D.3 Running it</summary>
+<p>Build the package and source the workspace.</p>
+<pre>colcon build --packages-select rocket_catcher
+source install/setup.bash</pre>
+<p>Start the camera, perception and transforms.</p>
+<pre>ros2 launch rocket_catcher bringup.launch.py rocket_color:=pink launch_rviz:=false</pre>
+<p>Tune the colour range once per rocket or lighting change.</p>
+<pre>ros2 run rocket_catcher hsv_tuner --ros-args -p color:=pink</pre>
+<p>Save the start pose after moving the arm there by hand.</p>
+<pre>ros2 run rocket_catcher pose save start</pre>
+<p>Run the catcher. The code also supports a second, fixed "tripod" camera, which we did not use, so it is switched off.</p>
+<pre>ros2 run rocket_catcher main --pose start --tripod_mode off</pre>
+<div class="tbl"><table><thead><tr><th>Key + Enter</th><th>Effect while <code>main</code> runs</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>Stop: ramp every joint to zero speed and exit.</td></tr>
+<tr><td><code>r</code></td><td>Release: open the jaws and go back to tracking.</td></tr>
+<tr><td><code>h</code></td><td>Confirm the rocket is held when the grasp check is unsure.</td></tr>
+<tr><td><code>d</code></td><td>Dock, only while holding: lower the rocket onto the table, open the jaws and return to start.</td></tr>
+</tbody></table></div></details></section>
+<section class="s full" id="E">
+<div class="text">
+<h2>E. References</h2>
+</div>
+<details open=""><summary>E.1 References</summary>
+<div class="tbl"><table><thead><tr><th>Reference</th><th>What we took from it</th></tr></thead><tbody>
+<tr><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Modelling the target as a pendulum and estimating its suspension point inside the Kalman filter, which became our moving pivot state.</td></tr>
+<tr><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Sizing the proportional gain from the measured delay (Kp = 3.3 for about 0.15 s) and leaving out the derivative term.</td></tr>
+<tr><td>Y. Nakamura, H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control," <i>ASME J. Dyn. Sys., Meas., Control</i> 108(3):163–171, 1986. <a href="https://doi.org/10.1115/1.3143764">doi:10.1115/1.3143764</a></td><td>Damped least squares for the Jacobian inverse, so joint speeds stay bounded near singular poses.</td></tr>
+<tr><td>EECS C106A Lab 5 and Lab 7 handouts</td><td>Perception node, HSV tuner, forward kinematics, Jacobian, velocity controller and launch files.</td></tr>
+<tr><td>ROS2 documentation</td><td>Velocity controller interface and TF lookups at an image timestamp.</td></tr>
+<tr><td>Intel RealSense D400 series datasheet</td><td>Minimum depth range, which sets the 7 cm blind zone.</td></tr>
+</tbody></table></div></details></section>
+</main>
+<footer><div class="in">EECS C106A Fall 2026, Team 28</div></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
