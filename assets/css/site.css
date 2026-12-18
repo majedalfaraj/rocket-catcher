@@ -77,4 +77,5 @@ table th{background:#f6f7f9}th,td{border:0;border-bottom:1px solid #e5e7eb}table
 .slot{border-radius:6px}
 a{color:#0b5cad}
 video.portrait{max-height:640px;width:auto;max-width:100%;margin:0 auto;background:#000}
+.lab-clips video{aspect-ratio:16/9;height:auto;object-fit:contain;background:#000}
 .eqline{font-size:.95em;color:#333;margin:.6em 0 1em}

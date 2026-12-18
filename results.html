@@ -11,14 +11,23 @@
 <body>
 <header><div class="banner"><div class="in"><a class="title" href="index.html">Rocket Catcher</a><div class="sub">EECS C106A Fall 2026, Team 28</div></div></div><nav><div class="in"><a href="index.html">Introduction</a><a href="design.html">Design</a><a href="implementation.html">Implementation</a><a class="on" href="results.html">Results</a><a href="conclusion.html">Conclusion and Team</a><a href="appendix.html">Appendix</a></div></nav></header>
 <main class="wrap">
-<div class="page-top">
+<div class="page-top solo">
 <div>
 <h1>Results</h1>
 <ul>
 <li><b>Real arm:</b> the final system catches the rocket on pendulum-like swings, where earlier versions managed only an almost still target.</li><li><b>Hardest case:</b> catches are less consistent when the rod tip is moved by hand, since the pivot then departs from the model.</li><li><b>Simulation:</b> preliminary simulation results show the same ordering, from 100% on a still rocket to 33% when moved by hand.</li></ul>
 </div>
-<figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff, including different target motions.</figcaption></figure>
 </div>
+<section class="s full" id="lab-tests">
+<div>
+<h2>Lab tests</h2>
+<div class="media three lab-clips">
+<figure><video controls="" muted="" playsinline="" poster="assets/video/rocket-jitter.jpg" preload="none" aria-label="Test 2: Jittery Movement"><source src="assets/video/rocket-jitter.mp4" type="video/mp4"/></video><figcaption><b>Test 2: Jittery Movement</b> · The target changes direction irregularly as the arm tracks it.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" poster="assets/video/rocket-kalman.jpg" preload="none" aria-label="Test 3: Kalman-Filtered Interception"><source src="assets/video/rocket-kalman.mp4" type="video/mp4"/></video><figcaption><b>Test 3: Kalman-Filtered Interception</b> · The arm follows the settling rocket and closes in for the catch.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" poster="assets/video/rocket-spacex.jpg" preload="none" aria-label="Final: SpaceX-style Test"><source src="assets/video/rocket-spacex.mp4" type="video/mp4"/></video><figcaption><b>Final: SpaceX-style Test</b> · The arm follows the tethered rocket as it descends and closes the gripper around it.</figcaption></figure>
+</div>
+</div>
+</section>
 <section class="s" id="4a">
 <div class="text">
 <h2>Real arm performance</h2>
