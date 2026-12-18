@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Appendix - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta name="description" content="EECS C106A Team 28 project: tracking and grasping a swinging foam rocket with a UR7e."/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -23,11 +23,11 @@
 </div>
 <details>
 <summary>A.1 System diagram: nodes, topics and cables</summary>
-<figure><img alt="Full system diagram: wrist camera, perception node, main catcher node with Kalman filter, state machine and controller, UR driver and gripper" loading="lazy" src="assets/img/figures/1_system.svg"/><figcaption><b>Figure A1.</b> Full system diagram, with every topic, service and transform lookup.</figcaption></figure>
+<figure><img alt="Full system diagram: wrist camera, perception node, main catcher node with Kalman filter, state machine and controller, UR driver and gripper" loading="lazy" src="assets/img/figures/1_system.svg"/><figcaption><b>Figure A1.</b> Detailed system diagram showing the main topics, services and transform lookups.</figcaption></figure>
 </details>
 <details>
 <summary>A.2 State machine with every transition</summary>
-<figure><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, BRAKE, HOLD, INSPECT, RELEASE, DOCK, STOP" loading="lazy" src="assets/img/figures/4_state_machine.svg"/><figcaption><b>Figure A2.</b> Complete state machine with all transition conditions. Any state can stop the arm; losing the rocket returns to search.</figcaption></figure>
+<figure><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, BRAKE, HOLD, INSPECT, RELEASE, DOCK, STOP" loading="lazy" src="assets/img/figures/4_state_machine.svg"/><figcaption><b>Figure A2.</b> Detailed state machine showing the main transitions. Any state can stop the arm; losing the rocket returns to search.</figcaption></figure>
 </details>
 </section>
 <section class="s full" id="B">
@@ -41,7 +41,8 @@
 </section>
 <section class="s full" id="C">
 <div class="text">
-<h2>C. Simulation results</h2>
+<h2>C. Preliminary simulation results</h2>
+<p>These summaries include different reported results for an 8 cm swing (about 57% in the 30-run amplitude sweep, 20/20 in the MuJoCo table, and 64% in the 300-trial comparison on the Results page). The exact trial settings and original scripts and logs are needed to explain the differences.</p>
 </div>
 <details>
 <summary>C.1 Catch rate vs swing size</summary>
@@ -72,8 +73,7 @@
 <h2>D. Codebase</h2>
 </div>
 <details><summary>D.1 Repository</summary>
-<div class="media three"><div class="slot">Team link Public GitHub repository (final version on main)</div></div>
-<p>One ROS 2 package, <code>rocket_catcher</code>.</p></details>
+<p><a href="https://github.com/majedalfaraj/eecs106a-proj">Project repository</a> (GitHub access may be required). One ROS 2 package, <code>rocket_catcher</code>. The offline estimator check uses the v5 implementation at commit <a href="https://github.com/majedalfaraj/eecs106a-proj/tree/61b4670643bf9741ec20e50b4c720e328970a420">61b4670</a>.</p></details>
 <details><summary>D.2 Module map</summary>
 <h3>From the course labs</h3>
 <div class="tbl"><table><thead><tr><th>Module</th><th>What it does</th></tr></thead><tbody>
@@ -99,7 +99,7 @@
 <p>Build the package and source the workspace.</p>
 <pre>colcon build --packages-select rocket_catcher
 source install/setup.bash</pre>
-<p>Start the camera, perception and transforms.</p>
+<p>Bring up the robot driver following the course Lab 7 instructions and start External Control. Then start the camera, perception and transforms.</p>
 <pre>ros2 launch rocket_catcher bringup.launch.py rocket_color:=pink launch_rviz:=false</pre>
 <p>Tune the colour range once per rocket or lighting change.</p>
 <pre>ros2 run rocket_catcher hsv_tuner --ros-args -p color:=pink</pre>
@@ -116,11 +116,12 @@ source install/setup.bash</pre>
 <section class="s full" id="E">
 <div class="text">
 <h2>E. References</h2>
+<p>AI-assisted editing and figure preparation were used in preparing parts of this website. Illustrations, simulation summaries and hardware observations are identified in the captions and text.</p>
 </div>
 <details open=""><summary>E.1 References</summary>
 <div class="tbl"><table><thead><tr><th>Reference</th><th>What we took from it</th></tr></thead><tbody>
-<tr><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Modelling the target as a pendulum and estimating its suspension point inside the Kalman filter, which became our moving pivot state.</td></tr>
-<tr><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Sizing the proportional gain from the measured delay (Kp = 3.3 for about 0.15 s) and leaving out the derivative term.</td></tr>
+<tr><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Physics-based tracking of swinging objects and prediction across sensing delays. Their method uses a particle filter. Our implementation uses a linear Kalman filter with a moving horizontal pivot.</td></tr>
+<tr><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Initial proportional gain based on the SIMC tuning rule and a delay of about 0.15 s. The derivative term was removed after observing vibration in lab testing.</td></tr>
 <tr><td>Y. Nakamura, H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control," <i>ASME J. Dyn. Sys., Meas., Control</i> 108(3):163–171, 1986. <a href="https://doi.org/10.1115/1.3143764">doi:10.1115/1.3143764</a></td><td>Damped least squares for the Jacobian inverse, so joint speeds stay bounded near singular poses.</td></tr>
 <tr><td>EECS C106A Lab 5 and Lab 7 handouts</td><td>Perception node, HSV tuner, forward kinematics, Jacobian, velocity controller and launch files.</td></tr>
 <tr><td>ROS2 documentation</td><td>Velocity controller interface and TF lookups at an image timestamp.</td></tr>

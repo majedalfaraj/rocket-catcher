@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Results - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta name="description" content="EECS C106A Team 28 project: tracking and grasping a swinging foam rocket with a UR7e."/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -15,22 +15,22 @@
 <div>
 <h1>Results</h1>
 <ul>
-<li><b>Real arm:</b> the final system catches the rocket on pendulum-like swings, where earlier versions managed only a almost still target.</li><li><b>Hardest case:</b> catches are less consistent when the rod tip is moved by hand, since the pivot then departs from the model.</li><li><b>Simulation:</b> a UR7e simulation reproduces the same ordering, from 100% on a still rocket to 33% when moved by hand.</li></ul>
+<li><b>Real arm:</b> the final system catches the rocket on pendulum-like swings, where earlier versions managed only an almost still target.</li><li><b>Hardest case:</b> catches are less consistent when the rod tip is moved by hand, since the pivot then departs from the model.</li><li><b>Simulation:</b> preliminary simulation results show the same ordering, from 100% on a still rocket to 33% when moved by hand.</li></ul>
 </div>
-<div class="media two"><figure><div class="slot">Lab test video: catching a swinging rocket</div><figcaption>Lab test: catching a swinging rocket.</figcaption></figure><figure><div class="slot">Lab test video: catching a rocket moved by hand</div><figcaption>Lab test: catching a rocket moved by hand.</figcaption></figure></div>
+<figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff, including different target motions.</figcaption></figure>
 </div>
 <section class="s" id="4a">
 <div class="text">
 <h2>Real arm performance</h2>
 <ul>
-<li><b>Motion type:</b> pendulum-like swings are caught consistently; unpredictable hand motion of the rod tip is the main failure case.</li><li><b>Estimated rates:</b> at least 4 in 5 for a still rocket or gentle swing, about 50–60% for larger swings, and about 1 in 5 to 1 in 3 for irregular hand motion.</li><li><b>Method:</b> team estimates from repeated lab testing rather than a formal count.</li><li><b>Recovery:</b> after each close the arm backs off and checks; if the rocket is still visible, it reopens and retries.</li><li><b>Latency:</b> detections arrive ~0.08 s late and the arm lags its command by ~0.25 s, which bounds achievable tracking accuracy.</li></ul><div class="tbl"><table><thead><tr><th>Rocket motion</th><th>Real arm (estimated)</th><th>Simulation</th></tr></thead><tbody>
+<li><b>Motion type:</b> pendulum-like swings are caught consistently; unpredictable hand motion of the rod tip is the main failure case.</li><li><b>Estimated rates:</b> at least 4 in 5 for a still rocket or gentle swing, about 50–60% for larger swings, and about 1 in 5 to 1 in 3 for irregular hand motion.</li><li><b>Method:</b> team estimates from repeated lab testing rather than a formal count.</li><li><b>Recovery:</b> after each close the arm backs off and checks; if the rocket is detected far from the jaws or moving relative to them, it reopens and retries.</li><li><b>Latency:</b> detections arrive ~0.08 s late and the arm lags its command by ~0.25 s, which bounds achievable tracking accuracy.</li></ul><div class="tbl"><table><thead><tr><th>Rocket motion</th><th>Real arm (estimated)</th><th>Simulation (preliminary)</th></tr></thead><tbody>
 <tr><td>Still or gentle swing</td><td>At least 80%</td><td>99–100%</td></tr>
 <tr><td>Larger, stronger swing</td><td>About 50–60%</td><td>64%</td></tr>
 <tr><td>Irregular hand motion</td><td>About 20–33%</td><td>33%</td></tr>
 </tbody></table></div>
 </div>
 <div class="media">
-<figure><div class="slot">Video to come: Miss, back off, retry on the real arm</div><figcaption>Lab test: miss and retry. After a missed grasp the gripper opens, the arm backs off, and it attempts the catch again.</figcaption></figure>
+<p>After closing, the arm backs off to check the grasp. An unseen miss can be classified as a catch; a detected miss opens the jaws and resumes tracking.</p>
 </div>
 </section>
 </main>
@@ -39,7 +39,8 @@
 <div class="text">
 <h2>Simulation results</h2>
 <ul>
-<li><b>Setup:</b> the final code was run for 300 trials per motion type in a UR7e simulation with the lab's speed and acceleration limits.</li><li><b>Pendulum motion:</b> 100% on a still rocket, 99% on a 4 cm swing and 64% on an 8 cm swing; larger swings are faster and harder.</li><li><b>Rocket moved by hand:</b> 33%, the lowest, as a pivot moved by hand violates the pendulum model.</li><li><b>Relation to the lab:</b> the ordering matches the real arm, but simulated rates should not be read as real arm rates.</li></ul>
+<li><b>Setup:</b> the preliminary results shown here were reported for 300 trials per motion type in a UR7e simulation with the lab speed and acceleration limits.</li><li><b>Pendulum motion:</b> 100% on a still rocket, 99% on a 4 cm swing and 64% on an 8 cm swing; larger swings are faster and harder.</li><li><b>Rocket moved by hand:</b> 33%, the lowest, as rapid and irregular pivot motion departs from the assumed model.</li><li><b>Relation to the lab:</b> the ordering matches the real arm, but simulated rates should not be read as real arm rates.</li></ul>
+<p>Appendix C also contains a 30-run amplitude sweep and a 20-run-per-scenario MuJoCo summary with different reported results for an 8 cm swing. Their original simulation scripts, exact trial definitions and raw outputs are not in the repository, so the rates remain preliminary.</p>
 <p class="apxlink">More results and clips: <a href="appendix.html#C">Appendix C</a></p>
 </div>
 <div class="media two">
@@ -53,17 +54,17 @@
 <div class="text">
 <h2>Safety: command rate limiting</h2>
 <ul>
-<li><b>Cause:</b> abrupt steps in commanded joint speed exceeded the arm's acceleration check and triggered protective stops.</li><li><b>Mitigation:</b> each joint's speed change is capped at 3.0 rad/s²; a higher cap of 4.0 rad/s² still faulted in testing.</li><li><b>Outcome:</b> after rate limiting, stops became rare: one acceleration fault, with the remainder near singular poses.</li></ul>
+<li><b>Cause:</b> abrupt steps in commanded joint speed exceeded the arm's acceleration check and triggered protective stops.</li><li><b>Mitigation:</b> with the final default settings, commanded joint acceleration is capped at 3.0 rad/s², and the three larger joints receive 80% of that cap. The ramp also limits the command step to 16 ms.</li><li><b>Outcome:</b> after rate limiting, stops became rare: one acceleration fault, with the remainder near singular poses.</li></ul>
 </div>
 <div class="media">
-<figure><img alt="Dot plot of the largest speed step per command in 100 simulated runs: without the ramp all exceed the fault limit, with the ramp none do" src="assets/fig/t2c_ramp.png"/><figcaption><b>Figure 10.</b> Joint speed commands with and without the ramp (simulation). Without it, step changes exceed the controller’s limit and trigger a fault; with it, every step stays below the limit.</figcaption></figure>
+<figure><img alt="Illustration of simulated joint-speed steps with and without rate limiting" src="assets/fig/t2c_ramp.png"/><figcaption><b>Figure 10.</b> Preliminary simulation summary comparing joint-speed steps against our configured software ramp cap of 0.048 rad/s (3 rad/s² × 0.016 s). The cap is a design setting that helps reduce abrupt motion. The real robot can still trigger protective stops.</figcaption></figure>
 </div>
 </section>
 <section class="s" id="4d">
 <div class="text">
 <h2>Scope of the evaluation</h2>
 <ul>
-<li><b>Real arm rates:</b> lab testing focused on demonstrating each behaviour, so real arm rates are estimates rather than formal counts.</li><li><b>Simulation:</b> detection and contact are idealised, so simulated rates are best read as an upper bound and for comparing motions.</li><li><b>Line length:</b> the model is tuned for the 0.84 m line used throughout; other lengths would need a quick remeasure.</li><li><b>Grasp check:</b> a held rocket sits inside the camera's blind zone, so the check relies on the rocket not reappearing.</li></ul>
+<li><b>Real arm rates:</b> lab testing focused on demonstrating each behaviour, so real arm rates are estimates rather than formal counts.</li><li><b>Simulation:</b> detection and contact are idealised. Simulated catch rates and real-arm results require separate evaluation.</li><li><b>Line length:</b> the model is tuned for the 0.84 m line used throughout; other lengths would need a quick remeasure.</li><li><b>Grasp check:</b> a held rocket sits inside the camera's blind zone, so the check relies on the rocket not reappearing.</li></ul>
 </div>
 </section>
 </main>

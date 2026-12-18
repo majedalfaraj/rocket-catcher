@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Introduction - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta name="description" content="EECS C106A Team 28 project: tracking and grasping a swinging foam rocket with a UR7e."/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -22,7 +22,7 @@
 <div class="text">
 <h2>Goals</h2>
 <ul>
-<li>Grasp the rocket mid swing with the parallel gripper, not only when it hangs at rest.</li><li>Predict its motion even though the pivot (the rod tip) is moved by hand.</li><li>Track it in the robot's base frame with a single wrist depth camera.</li><li>Keep joint commands smooth enough that the arm never hits a protective stop.</li><li>Detect a missed grasp and retry without an operator.</li></ul>
+<li>Grasp the rocket mid swing with the parallel gripper, not only when it hangs at rest.</li><li>Predict its motion even though the pivot (the rod tip) is moved by hand.</li><li>Track it in the robot's base frame with a single wrist depth camera.</li><li>Keep joint commands smooth and minimise protective stops.</li><li>Detect a missed grasp and retry without an operator.</li></ul>
 </div>
 <div class="media">
 <figure><img alt="UR7e arm with a wrist camera and parallel gripper next to a pink foam rocket hanging on a fishing line" src="assets/img/hero/hero-annotated.jpg"/><figcaption><b>Figure 1.</b> Experimental setup. The rocket hangs from the tip of a hand-held rod, so its pivot moves and the motion is only approximately a pendulum.</figcaption></figure>
@@ -44,7 +44,7 @@
 <div>
 <h2>System overview</h2>
 <ol class="steps">
-<li><b>Perception:</b> colour thresholding finds the rocket, and its depth points give a grasp point in the base frame.</li><li><b>Estimation:</b> a Kalman filter with a pendulum model predicts where the rocket will be.</li><li><b>Control:</b> feedforward plus proportional control moves the gripper; the Jacobian converts this to ramped joint speeds.</li><li><b>Grasp:</b> when the prediction is confident, the arm moves in and closes on the predicted position.</li><li><b>Recovery:</b> the arm backs off and checks; if the rocket is still on the line, it reopens and tries again.</li></ol>
+<li><b>Perception:</b> colour thresholding finds the rocket, and its depth points give a grasp point in the base frame.</li><li><b>Estimation:</b> a Kalman filter with a pendulum model predicts where the rocket will be.</li><li><b>Control:</b> feedforward plus proportional control moves the gripper; the Jacobian converts this to ramped joint speeds.</li><li><b>Grasp:</b> the arm moves in while tracking and closes when its predicted grasp geometry passes a check.</li><li><b>Recovery:</b> the arm backs off and checks; if the rocket is still on the line, it reopens and tries again.</li></ol>
 </div>
 </section>
 </div></div>

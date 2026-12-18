@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Implementation - Rocket Catcher</title>
-<meta content="Course project website for a robot arm that catches a swinging foam rocket, in a plain Google Sites style: banner, page links, headings, bullet points, figures and videos." name="claude:search"/>
+<meta name="description" content="EECS C106A Team 28 project: tracking and grasping a swinging foam rocket with a UR7e."/>
 <link href="assets/css/site.css" rel="stylesheet"/>
 </head>
 <body>
@@ -22,14 +22,14 @@
 <div class="text">
 <h2>Hardware</h2>
 <ul>
-<li><b>Actuation:</b> joint speed commands are sent every 10–16 ms; the arm's controller enforces its own safety limits.</li><li><b>Gripper:</b> binary open/close with about 0.5 s of travel, so the close command is issued before contact.</li><li><b>Camera:</b> mounted about 13 cm above the jaws, streaming a colour point cloud at 30 Hz.</li><li><b>Blind zone:</b> no depth is returned within 0.195 m, so the final 7 cm of the approach rely on prediction.</li></ul>
+<li><b>Actuation:</b> joint speed commands are sent every 10–16 ms; the arm's controller enforces its own safety limits.</li><li><b>Gripper:</b> binary open/close. The controller assumes 0.30 s from the toggle to pad contact and 0.5 s for the complete close.</li><li><b>Camera:</b> mounted about 13 cm above the jaws, streaming a colour point cloud at 30 Hz.</li><li><b>Blind zone:</b> no depth is returned within 0.195 m, so the final 7 cm of the approach rely on prediction.</li></ul>
 <div class="tbl"><table>
 <thead><tr><th>Part</th><th>Model</th><th>Function</th></tr></thead>
 <tbody>
 <tr><td>Robot arm</td><td>Universal Robots UR7e</td><td>Arm with six joints, driven by joint speeds</td></tr>
 <tr><td>Gripper</td><td>Lab parallel gripper</td><td>Opens or closes in about 0.5 s</td></tr>
 <tr><td>Depth camera</td><td>Intel RealSense D435i, on the wrist</td><td>Colour and depth for finding the rocket</td></tr>
-<tr><td>Target</td><td>Pink foam rocket, 28.6 × 165 mm</td><td>Hangs from a hand-held rod on 84 cm of line</td></tr>
+<tr><td>Target</td><td>Pink foam rocket, 28.6 × 165 mm</td><td>Hangs from a hand-held rod with a configured effective pendulum length of 0.84 m</td></tr>
 </tbody>
 </table></div>
 </div>
@@ -41,10 +41,10 @@
 <div class="text">
 <h2>Perception</h2>
 <ul>
-<li><b>Segmentation:</b> HSV thresholding isolates the pink points and is more robust to lighting changes than RGB.</li><li><b>Frame transform:</b> each cloud is transformed into the base frame, so arm motion is not mistaken for rocket motion.</li><li><b>Geometry:</b> principal component analysis gives the rocket's long axis and its top end, which stays visible longest.</li><li><b>Grasp point:</b> the target is the rocket's midpoint, 7.4 cm below the top, updated at about 20 Hz.</li><li><b>Measurement quality:</b> each detection is about 0.08 s old on arrival, with roughly 1.5 cm of noise.</li></ul>
+<li><b>Segmentation:</b> HSV thresholding isolates the pink points and is more robust to lighting changes than RGB.</li><li><b>Frame transform:</b> each cloud is transformed into the base frame, so arm motion is not mistaken for rocket motion.</li><li><b>Geometry:</b> after cropping the 3D points to the workspace and removing isolated points, principal component analysis gives the rocket’s long axis. The top is estimated from the 95th percentile along that axis.</li><li><b>Grasp point:</b> the target is near the midpoint, 7.4 cm below the estimated top along the fitted axis, updated at about 20 Hz.</li><li><b>Measurement quality:</b> each detection is about 0.08 s old on arrival, with roughly 1.5 cm of noise.</li></ul>
 </div>
 <div class="media">
-<figure><img alt="Four panels: wrist camera image, pink HSV mask, chosen points with the long axis, and the grasp point marked on the rocket" src="assets/img/perception/perception-strip.png"/><figcaption><b>Figure 6.</b> Perception on a real camera frame: colour image, HSV mask, selected points with the rocket’s long axis, and the resulting grasp point.</figcaption></figure>
+<figure><img alt="Illustrative steps of colour masking, the rocket axis and a grasp point, using an external photograph" src="assets/img/perception/perception-strip.png"/><figcaption><b>Figure 6.</b> Illustration of the detection idea using an external photograph of the setup. The actual detector uses 3D wrist-camera points, a workspace crop and spatial clustering before PCA.</figcaption></figure>
 </div>
 </section>
 </main>
@@ -53,21 +53,34 @@
 <div class="text">
 <h2>Kalman filter estimation</h2>
 <ul>
-<li><b>Purpose:</b> the filter smooths the delayed, noisy detections and predicts the rocket's future position.</li><li><b>Model:</b> horizontally, the rocket is treated as a 0.84 m pendulum whose pivot drifts with the hand.</li><li><b>Model choice:</b> in simulation it is off by about 1 cm at 0.5 s ahead, against about 7 cm for straight line motion.</li><li><b>Blind zone:</b> near the jaws the filter runs on prediction alone, so its uncertainty grows until the grasp.</li><li><b>Close decision:</b> the gripper closes only if the predicted chance of capture is at least 30%.</li></ul>
+<li><b>Purpose:</b> the filter smooths the delayed, noisy detections and predicts the rocket's future position.</li><li><b>Model:</b> horizontally, the rocket is treated as a 0.84 m pendulum whose pivot drifts with the hand.</li><li><b>Model choice:</b> an offline synthetic check using the actual v5 tracker supports the pendulum model for periodic motion (results below).</li><li><b>Blind zone:</b> near the jaws the filter runs on prediction alone, so its uncertainty grows until the grasp.</li><li><b>Close decision:</b> the close check uses an approximate probability of capture of at least 30%, with a separate tilt check when the axis is measured.</li></ul>
 </div>
 <div class="media">
 <div class="tbl"><table>
 <thead><tr><th>Step</th><th>Operation</th><th>Parameter</th></tr></thead><tbody>
 <tr><td>Type</td><td>Linear Kalman filter with a physics model: a pendulum (small swings) sideways, a model where vertical speed decays</td><td>Not constant velocity or constant acceleration</td></tr><tr><td>State</td><td>Grasp point position (x, y, z), its velocity (x, y, z), and the pivot position (x, y)</td><td>8 values</td></tr>
 <tr><td>Predict</td><td>Advance the estimate with the pendulum model</td><td>L = 0.84 m, period ~1.8 s</td></tr>
-<tr><td>Update</td><td>Blend each detection with the prediction, weighted by their uncertainties</td><td>Camera noise ~1.5 cm</td></tr>
-<tr><td>Gate</td><td>Discard detections that are implausibly far from the prediction</td><td>Worst 0.1% rejected</td></tr>
+<tr><td>Update</td><td>Blend each detection with the prediction, weighted by their uncertainties</td><td>Camera noise standard deviation 1.5 cm per axis</td></tr>
+<tr><td>Gate</td><td>Discard detections that are implausibly far from the prediction</td><td>99.9% chi-square threshold (16.27 for 3 dimensions)</td></tr>
 <tr><td>Blind zone</td><td>Predict only; uncertainty grows until the grasp</td><td>Final 7 cm</td></tr>
 </tbody></table></div>
-<p class="eqline">Update: new estimate = prediction + K × (detection − prediction), where the gain K is large when the prediction is uncertain and small when the camera is noisy.</p>
 <div class="media">
-<figure><img alt="Median prediction error against look-ahead time for the pendulum and constant-velocity models" src="assets/fig/t1b_prediction.png"/><figcaption><b>Figure 7.</b> Prediction error against how far ahead the rocket is predicted (simulation). At 0.5 s the pendulum model is off by 1.0 cm, against 7.0 cm for a constant velocity model.</figcaption></figure>
+<figure><img alt="Median prediction error against look-ahead time for the pendulum and constant-velocity models" src="assets/fig/t1b_prediction.png"/><figcaption><b>Figure 7.</b> Earlier preliminary simulation summary. The original trial script and data for this plot are not included in the repository. The separate offline check below is reproducible.</figcaption></figure>
 </div>
+</div>
+<div class="text" style="grid-column:1/-1;max-width:820px">
+<h3>How the model works</h3>
+<p>For either horizontal axis, let <i>p</i> be the grasp position and <i>c</i> the position directly below the rod tip. Under the small-angle approximation,</p>
+<p class="eqline">p̈ = −(g/L)(p − c), &nbsp; ω = √(g/L) ≈ 3.42 rad/s, &nbsp; T ≈ 1.84 s.</p>
+<p>This restoring acceleration allows the filter to predict that the rocket will slow down and reverse direction. The camera only measures the 3D grasp position. The filter infers velocity and the horizontal pivot from the sequence of measurements. The pivot follows a random-walk model to accommodate motion of the hand. Vertical velocity is modelled with a 0.35 s decay time constant.</p>
+<p class="eqline">Predict: x̂<sup>−</sup> = F x̂, &nbsp; P<sup>−</sup> = F P F<sup>T</sup> + Q</p>
+<p class="eqline">Update: x̂ = x̂<sup>−</sup> + K(z − Hx̂<sup>−</sup>), &nbsp; K = P<sup>−</sup>H<sup>T</sup>(HP<sup>−</sup>H<sup>T</sup> + R)<sup>−1</sup></p>
+<p>F is the transition matrix for the motion model, P is the state covariance, and z is the camera measurement. Q accounts for uncertainty in the motion model and the moving pivot, R describes camera measurement noise, and H selects the measured position from the state. Three consecutive rejected wrist detections reinitialise the track. During the blind part of the approach the filter propagates without camera updates.</p>
+<p>For the close check, the planner combines position covariance with allowance for calibration error and timing jitter. It estimates the capture probability from the lateral, depth and along-rocket tolerances, assuming independence along the three gripper axes. The 0.3 threshold is a planning heuristic.</p>
+<h3>Offline prediction check</h3>
+<p>Independent evaluation of the actual v5 tracker on an 8 s synthetic, fixed-pivot swing with known ground truth (30 Hz observations, 1.5 cm Gaussian noise per axis, first second discarded). The results are median horizontal position errors over 210 overlapping predictions at each horizon.</p>
+<div class="tbl"><table><thead><tr><th>Horizon</th><th>Pendulum model</th><th>Damped constant velocity</th></tr></thead><tbody><tr><td>0.15 s</td><td>1.07 cm</td><td>2.55 cm</td></tr><tr><td>0.30 s</td><td>1.26 cm</td><td>4.88 cm</td></tr><tr><td>0.50 s</td><td>1.35 cm</td><td>8.26 cm</td></tr></tbody></table></div>
+<p>The test illustrates the benefit of modelling a periodic swing under the assumed dynamics. Irregular hand motion can increase the error. <a href="analysis/check_estimator.py">Experiment script</a> (requires the project checkout and NumPy).</p>
 </div>
 </section>
 </div></div>
@@ -76,7 +89,7 @@
 <div class="text">
 <h2>Control and safety</h2>
 <ul>
-<li><b>Feedforward + P:</b> the gripper tracks the predicted rocket velocity 0.15 s ahead, plus a proportional correction with Kp = 3.3.</li><li><b>Gain selection:</b> Kp = 7 caused jitter and a derivative term amplified noise, so neither I nor D is used.</li><li><b>Inverse kinematics:</b> a damped least squares Jacobian maps gripper velocity to joint speeds, stopping 10° before any joint limit.</li><li><b>Limits:</b> gripper speed is capped at 0.4 m/s and 1.2 m/s²; the arm lags its command by about 0.25 s.</li><li><b>Rate limiting:</b> joint speeds ramp at no more than 3.0 rad/s², since abrupt steps triggered protective stops.</li></ul>
+<li><b>Feedforward + P:</b> the gripper tracks the predicted rocket velocity 0.15 s ahead, plus a proportional correction with Kp = 3.3.</li><li><b>Gain selection:</b> Kp = 7 caused jitter and a derivative term amplified noise, so neither I nor D is used.</li><li><b>Inverse kinematics:</b> a damped least squares Jacobian maps gripper velocity to joint speeds, with a guard for motion toward joint limits.</li><li><b>Limits:</b> gripper speed is capped at 0.4 m/s and 1.2 m/s²; the arm lags its command by about 0.25 s.</li><li><b>Rate limiting:</b> joint speeds ramp at no more than 3.0 rad/s², since abrupt steps triggered protective stops.</li></ul>
 <p class="apxlink">More detail: <a href="appendix.html#B">Appendix B</a></p>
 </div>
 <div class="media">
