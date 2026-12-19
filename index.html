@@ -5,7 +5,6 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Introduction - Rocket Catcher</title>
-<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
 <meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -39,7 +38,7 @@
 <text x="529.7" y="233.1" font-family="Saira, Arial Narrow, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#16191f" text-anchor="middle">catch</text>
 </svg></div>
 </div>
-<div class="teaser" id="demo"><figure><video class="portrait" controls="" playsinline="" poster="assets/video/live_demo_poster.jpg" preload="metadata" src="assets/video/live_demo.mp4"></video><figcaption>Live demonstration for course staff. After each catch the rocket is released and set in a different motion: hanging still, swinging, and moved by hand.</figcaption></figure></div>
+<div class="teaser" id="demo"><figure class="featured-test"><video controls="" muted="" playsinline="" poster="assets/video/rocket-spacex.jpg" preload="none" aria-label="Final: SpaceX-style Test"><source src="assets/video/rocket-spacex.mp4" type="video/mp4"/></video><figcaption><b>Final: SpaceX-style Test</b> · The arm follows the tethered rocket as it descends and closes the gripper around it. <a href="results.html#4v">See the other lab tests.</a></figcaption></figure></div>
 <main class="wrap">
 <section class="s full" id="intro" style="border-top:0">
 <div class="text">
@@ -50,7 +49,7 @@
 <section class="s" id="1a">
 <div class="text">
 <h2>Goals</h2>
-<p>We wanted the arm to catch the rocket while it moves, using just one camera on its wrist and the methods we learned in the course. If it missed, it should try again on its own. It also had to move smoothly enough that it would never fault. The measurable requirements are on the <a href="design.html#2a">Design</a> page.</p>
+<p>We wanted the arm to catch the rocket while it moves, using just one camera on its wrist and the methods we learned in the course. If it missed, it should try again on its own. It also had to move smoothly enough to minimise protective stops. The measurable requirements are on the <a href="design.html#2a">Design</a> page.</p>
 </div>
 <div class="media">
 <figure><img alt="UR7e arm with a wrist camera and parallel gripper next to a pink foam rocket hanging on a fishing line" src="assets/img/hero/hero-annotated.jpg"/><figcaption><b>Figure 1.</b> Experimental setup. The rocket hangs from the tip of a hand-held rod, so its pivot moves and the motion is only approximately a pendulum.</figcaption></figure>
@@ -65,7 +64,7 @@
 <ol class="steps">
 <li><a href="implementation.html#3b">Perception</a> finds the pink rocket in the wrist camera's point cloud and locates it in the robot's base frame.</li>
 <li>A Kalman filter with a pendulum model (<a href="implementation.html#3c">state estimation</a>) tracks the rocket's grasp point and predicts where it will be.</li>
-<li>The <a href="implementation.html#3f">catch planner</a> decides when to move in, and closes the jaws once the predicted capture probability reaches 0.3.</li>
+<li>The <a href="implementation.html#3f">catch planner</a> decides when to move in, and closes the jaws when the approach, predicted capture probability and tilt checks pass.</li>
 <li>A feedforward plus proportional <a href="implementation.html#3d">controller</a> moves the gripper with the rocket, and the Jacobian converts this into smooth, rate-limited joint speeds.</li>
 <li>The <a href="implementation.html#3g">state machine</a> sequences the catch, backs off to check the grasp, and reopens and retries after a miss.</li>
 </ol>

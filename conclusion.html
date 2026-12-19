@@ -5,7 +5,6 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Conclusion and Team - Rocket Catcher</title>
-<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
 <meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -18,7 +17,7 @@
 <div class="page-top solo">
 <div>
 <h1>Conclusion and Team</h1>
-<p>The system fully met four of its six requirements, largely eliminated protective stops, and catches a moving target reliably when its motion is predictable. It succeeds at least four times out of five on a still or gently swinging rocket, retries on its own after a miss, and runs without the acceleration faults that ended our early sessions. The decision that made this possible was designing around prediction. With about 0.33 s of combined sensing and actuation delay and no depth in the last 7 cm, the arm has to aim at where the rocket will be, and the pendulum model gives it that. The misses that remain come from motion the model does not expect, mainly a rod moved by hand, and from the speed limits that keep the arm from faulting.</p>
+<p>The system fully met four of its six requirements, reduced protective stops, and catches a moving target reliably when its motion is predictable. It succeeds at least four times out of five on a still or gently swinging rocket, retries on its own after a miss, and has fewer acceleration faults than the early sessions. The decision that made this possible was designing around prediction. With about 0.33 s of combined sensing and actuation delay and no depth in the last 7 cm, the arm has to aim at where the rocket will be, and the pendulum model gives it that. The misses that remain come from motion the model does not expect, mainly a rod moved by hand, and from the speed limits that keep the arm from faulting.</p>
 </div>
 </div>
 
@@ -27,8 +26,8 @@
 <h2>Requirements review</h2>
 <div class="tbl"><table><thead><tr><th>Requirement</th><th>Specification</th><th>Outcome</th></tr></thead><tbody>
 <tr><td>Moving target</td><td>Close on a still rocket, a swinging rocket, and one moved by hand</td><td><b>Partly met.</b> Reliable on still and gently swinging targets, less consistent on large swings and hand motion (<a href="results.html#4a">Results</a>).</td></tr>
-<tr><td>Gentle contact</td><td>Push at most 8 cm past the rocket at 0.08 m/s</td><td><b>Met.</b> Neither the rocket nor the gripper was damaged during testing.</td></tr>
-<tr><td>No protective stops</td><td>Zero per session</td><td><b>Largely met.</b> Acceleration faults went from three power-offs to a single fault after rate limiting. The remaining stops occur near singular poses.</td></tr>
+<tr><td>Gentle contact</td><td>Command up to 8 cm of push-through at 0.08 m/s relative to the rocket</td><td><b>Met.</b> Neither the rocket nor the gripper was damaged during testing.</td></tr>
+<tr><td>No protective stops</td><td>Zero per session</td><td><b>Partly met.</b> Acceleration faults went from three power-offs to a single fault after rate limiting. The remaining stops occur near singular poses.</td></tr>
 <tr><td>Recovery</td><td>Retry after a miss with no operator input</td><td><b>Met.</b> The arm reopens, tracks again and retries automatically.</td></tr>
 <tr><td>Setup</td><td>One camera, no calibration before a run</td><td><b>Met.</b> One wrist camera and a saved start pose. Only the colour range depends on lighting.</td></tr>
 <tr><td>Course methods</td><td>HSV perception, Jacobian velocity control, frame transforms</td><td><b>Met.</b> All three form the core of the final system.</td></tr>
@@ -57,8 +56,8 @@
 <section class="s full" id="5c">
 <div class="text">
 <h2>Flaws and workarounds</h2>
-<p>The motion model assumes a fixed 0.84 m line, so holding the rod differently shifts every prediction. Detection uses colour alone, so another pink object in the workspace can be taken for the rocket. The speed and acceleration caps that prevent faults also make the arm fall behind on wide swings, and the arm still stops occasionally near singular poses.</p>
-<p>A few parts of the system rely on workarounds. The gripper does not report whether it is open or closed, so the software keeps track of its state with a timer after each command. The 0.15 s feedforward lead is a fixed value based on our delay measurement. Because the jaw depth is estimated and closes tended to land slightly short, the gripper pushes up to 8 cm past the predicted contact point before closing. Finally, the camera cannot see the rocket once it is held, so the system confirms a catch by backing off and checking that the rocket moves with the jaws.</p>
+<p>The motion model assumes a fixed 0.84 m line, so errors in the effective length and abrupt rod motion can reduce prediction accuracy. Colour is the primary detection cue. Another pink object within the workspace can contaminate the selected points. The speed and acceleration caps that prevent faults also make the arm fall behind on wide swings, and the arm still stops occasionally near singular poses.</p>
+<p>A few parts of the system rely on workarounds. The gripper does not report whether it is open or closed, so the software keeps track of its state with a timer after each command. The 0.15 s feedforward lead is a fixed value based on our delay measurement. Because the jaw depth is estimated and closes tended to land slightly short, the controller commands up to 8 cm of push-through while checking the grasp geometry. Finally, a held rocket normally falls inside the depth camera’s blind region. After backing off, the system checks for detections away from the jaws and monitors relative motion. A missed rocket that leaves the field of view can be misclassified as held.</p>
 
 <h2 style="margin-top:28px">Future work</h2>
 <p>The first four directions address the failure causes described in <a href="results.html#4b">Results</a>.</p>
@@ -76,6 +75,7 @@
 <div class="text">
 <h2>Team</h2>
 <p>Team 28, EECS C106A, Fall 2026.</p>
+<p><span class="chk">Individual contributions to be agreed by the team before submission.</span></p>
 </div>
 <figure><img alt="The five team members standing in front of the presentation screen" src="assets/img/team.jpg"/><figcaption>Team 28, left to right: Kaung Phyo Wai, Juri Ibrahim Aljohani, Faris Mohammad Babsail, Majed Alfaraj, Brandon Quandt.</figcaption></figure><div class="team">
 <div>

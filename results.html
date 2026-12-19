@@ -5,7 +5,6 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Results - Rocket Catcher</title>
-<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
 <meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -18,17 +17,19 @@
 <div class="page-top solo">
 <div>
 <h1>Results</h1>
-<p>The final system catches the rocket on the real arm while it hangs still, while it swings on the line, and while the rod is moved by hand. After each close it backs off to check the grasp, and if it missed, it reopens and tries again without any input from us. Once it is holding the rocket, one key press has it lower the rocket onto the table and let go.</p>
-<p>How often it succeeds depends on how predictable the motion is. A still rocket or a gentle swing is caught at least four times out of five. Larger swings are caught about half the time, and irregular hand motion 20–33% of the time. The table below summarises this, and the videos show each case. The <a href="index.html">live demonstration</a> on the Introduction page shows all three motions in a single run.</p>
+<p>The final system catches the rocket on the real arm while it hangs still, while it swings on the line, and while the rod is moved by hand. After each close it backs off to check the grasp, and if a miss is detected, it reopens and tries again without any input from us. Once it is holding the rocket, one key press has it lower the rocket onto the table and let go.</p>
+<p>How often it succeeds depends on how predictable the motion is. From our informal lab observations, a still rocket or gentle swing was caught at least four times out of five. Larger swings were caught about half the time, and irregular hand motion about 20–33% of the time. The table below summarises this, and the videos show each case. The Introduction page also features the SpaceX-style test.</p>
 </div>
 </div>
 
 <section class="s full" id="4v">
-<div class="media two">
-<figure><video controls="" playsinline="" preload="metadata" poster="assets/video/real_swing_catch_poster.jpg" src="assets/video/real_swing_catch.mp4"></video><figcaption><b>Swinging rocket.</b> The gripper hovers next to the rocket and follows the swing, then moves in and closes on it mid-swing.</figcaption></figure>
-<figure><video controls="" playsinline="" preload="metadata" muted="" poster="assets/video/real_rocket_test_poster.jpg" src="assets/video/real_rocket_test.mp4"></video><figcaption><b>SpaceX-style rocket test.</b> The arm approaches the finned rocket from the side and closes on its body while it hangs from the rod, the same way a launch tower catches a returning booster.</figcaption></figure>
+<div class="text"><h2>Lab tests</h2></div>
+<div class="media three lab-clips">
+<figure><video controls="" muted="" playsinline="" preload="none" poster="assets/video/rocket-jitter.jpg" aria-label="Test 2: Jittery Movement"><source src="assets/video/rocket-jitter.mp4" type="video/mp4"/></video><figcaption><b>Test 2: Jittery Movement</b> · The target changes direction irregularly as the arm tracks it.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" preload="none" poster="assets/video/rocket-kalman.jpg" aria-label="Test 3: Kalman-Filtered Interception"><source src="assets/video/rocket-kalman.mp4" type="video/mp4"/></video><figcaption><b>Test 3: Kalman-Filtered Interception</b> · The arm follows the settling rocket and closes in for the catch.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" preload="none" poster="assets/video/rocket-spacex.jpg" aria-label="Final: SpaceX-style Test"><source src="assets/video/rocket-spacex.mp4" type="video/mp4"/></video><figcaption><b>Final: SpaceX-style Test</b> · The arm follows the tethered rocket as it descends and closes the gripper around it.</figcaption></figure>
 </div>
-<div class="media" style="margin-top:22px"><figure><img alt="Five frames from the swing catch: start pose, tracking the swing, approaching, closing the jaws on the rocket, and holding it" src="assets/img/results/catch-sequence.jpg"/><figcaption><b>Figure 12.</b> One catch on the real arm, frame by frame, labelled with the state machine's state. The arm waits at its start pose, hovers next to the rocket and follows the swing, moves in on the predicted grasp point, closes, and holds the rocket.</figcaption></figure></div>
+<div class="media" style="margin-top:22px"><figure><img alt="Five frames from the swing catch: start pose, tracking the swing, approaching, closing the jaws on the rocket, and holding it" src="assets/img/results/catch-sequence.jpg"/><figcaption><b>Figure 12.</b> One catch on the real arm, frame by frame, labelled with the observed stages of the catch. The arm waits at its start pose, hovers next to the rocket and follows the swing, moves in on the predicted grasp point, closes, and holds the rocket. <a href="assets/video/real_swing_catch.mp4">Watch the complete swing recording.</a></figcaption></figure></div>
 </section>
 
 <section class="s" id="4a">
@@ -36,7 +37,7 @@
 <h2>Real arm performance</h2>
 <p>The rates below are estimated from repeated lab testing on each type of motion.</p>
 <div class="tbl"><table>
-<thead><tr><th>Rocket motion</th><th>Real arm (estimated)</th><th>Simulation <span class="chk">To confirm</span></th></tr></thead>
+<thead><tr><th>Rocket motion</th><th>Real arm (estimated)</th><th>Simulation (preliminary)</th></tr></thead>
 <tbody>
 <tr><td>Still or gentle swing</td><td>At least 80%</td><td>99–100%</td></tr>
 <tr><td>Larger swing</td><td>About 50–60%</td><td>64%</td></tr>
@@ -45,14 +46,14 @@
 <p>Our logged runs show recovery and safety directly. In one run the first close missed, the arm reopened, tracked the rocket again, and was holding it 9.2 s after it first locked on. Before rate limiting, three acceleration faults each escalated to a full power-off within about a second. With rate limiting, we logged a single acceleration fault, and the remaining stops occurred near singular poses. The first version of the system, by comparison, aborted all 22 of its logged approaches before closing.</p>
 </div>
 <div class="media">
-<figure><video controls="" playsinline="" preload="metadata" poster="assets/video/real_retry_poster.jpg" src="assets/video/real_retry.mp4"></video><figcaption><b>Miss and retry.</b> After a missed grasp, the gripper opens, the arm backs off, and it attempts the catch again.</figcaption></figure>
+<figure><video controls="" muted="" playsinline="" preload="metadata" poster="assets/video/real_retry_poster.jpg" src="assets/video/real_retry.mp4"></video><figcaption><b>Miss and retry.</b> The arm backs off to verify the grasp, opens the jaws after the miss and attempts the catch again.</figcaption></figure>
 </div>
 </section>
 
 <section class="s full" id="4b">
 <div class="text">
 <h2>Why catches fail</h2>
-<p>Most misses come from one of three causes. The first is motion the model does not expect. The filter assumes a pendulum whose pivot drifts slowly, so when the rod tip is jerked by hand, the prediction is wrong during the last 7 cm, which the camera cannot see. This is why hand-moved catches are the least reliable. The second is speed. The limits that keep the arm from faulting (0.4 m/s and 1.2 m/s²) are lower than what a wide swing needs, so on large swings the gripper falls behind and the close check either skips or closes late. The third is depth. Closes tend to land a little short of the rocket, which is why the gripper pushes up to 8 cm past the predicted contact point before closing.</p>
+<p>Most misses come from one of three causes. The first is motion the model does not expect. The filter assumes a pendulum whose pivot drifts slowly. When the rod tip is jerked by hand, prediction errors can grow during the last roughly 7 cm, which the camera cannot see. This is why hand-moved catches are the least reliable. The second is speed. The limits that keep the arm from faulting (0.4 m/s and 1.2 m/s²) are lower than what a wide swing needs, so on large swings the gripper falls behind and the close check either skips or closes late. The third is depth. Closes tend to land a little short of the rocket, which is why the approach reference includes up to 8 cm of push-through. The close decision depends on actual jaw depth and the predicted capture geometry.</p>
 <p>Timing limits all three. Each detection is about 0.08 s old when it arrives, the arm starts responding to a command after about 0.15 s, and it trails a moving target by about 0.25 s overall. The prediction covers these delays, but any error in it grows with them.</p>
 <p>We discuss improvements that address each of these in the future work section of the <a href="conclusion.html#5c">Conclusion</a>.</p>
 </div>
@@ -63,8 +64,8 @@
 <section class="s" id="4c">
 <div class="text">
 <h2>Simulation</h2>
-<p><span class="chk">To confirm: the number of trials, these rates, and which simulator produced them. Appendix C.3 reports a separate 20-run set with different rates.</span></p>
-<p>We also ran the final code in a simulation of the UR7e with the same speed and acceleration limits as the lab, for 300 trials per motion type. It catches a still rocket every time, a 4 cm swing 99% of the time, and an 8 cm swing 64% of the time. A rocket moved by hand is caught 33% of the time, the lowest of all, because a pivot moved by hand breaks the pendulum model.</p>
+<p>The figures below are preliminary simulation summaries. The original scripts, trial settings, raw outputs and error-bar calculation need to accompany them. Appendix C.3 reports a separate 20-run-per-scenario summary with different rates for the 8 cm swing.</p>
+<p>This earlier comparison was reported as 300 simulated trials per motion type using the lab speed and acceleration limits. It catches a still rocket every time, a 4 cm swing 99% of the time, and an 8 cm swing 64% of the time. A rocket moved by hand is caught 33% of the time, the lowest of all, because abrupt pivot motion departs from the assumed model.</p>
 <p>The simulation and the real arm agree on the order of difficulty, from a still rocket to a hand-moved one. Colour detection and contact are modelled ideally in simulation, so its rates sit above the real arm's, and we use it to compare motions. This is separate from the closed-loop unit test described in Implementation, which only checks that a simulated catch succeeds. More clips and results are in <a href="appendix.html#C">Appendix C</a>.</p>
 </div>
 <div class="media">
@@ -78,10 +79,10 @@
 <section class="s" id="4d">
 <div class="text">
 <h2>Rate limiting</h2>
-<p>The UR controller faults when a joint velocity command changes too much from one cycle to the next. With the ramp in place, each joint's speed can change by at most 3.0 rad/s², or 0.048 rad/s per command. A cap of 4.0 rad/s² still faulted during testing. Figure 14 compares the largest change per command with and without the ramp over simulated runs. Without it, every run goes past the fault limit, and with it, none do.</p>
+<p>The UR controller faults when a joint velocity command changes too much from one cycle to the next. With the default settings, the commanded joint acceleration cap is 3.0 rad/s² (80% of that for the three larger joints), with a maximum ramp interval of 16 ms. The largest permitted speed step is 0.048 rad/s. Figure 14 compares simulated speed steps with and without the configured ramp. The software cap helps reduce abrupt motion, but it cannot guarantee that the real arm will avoid a protective stop.</p>
 </div>
 <div class="media">
-<figure><img alt="Dot plot of the largest speed step per command in 100 simulated runs: without the ramp all exceed the fault limit, with the ramp none do" src="assets/fig/t2c_ramp.png"/><figcaption><b>Figure 14.</b> Largest joint speed change per command, with and without the ramp (simulation).</figcaption></figure>
+<figure><img alt="Preliminary simulation plot of joint-speed steps with and without rate limiting" src="assets/fig/t2c_ramp.png"/><figcaption><b>Figure 14.</b> Preliminary comparison of simulated joint-speed steps against the configured ramp cap.</figcaption></figure>
 </div>
 </section>
 

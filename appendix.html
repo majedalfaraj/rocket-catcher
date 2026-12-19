@@ -5,7 +5,6 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Appendix - Rocket Catcher</title>
-<meta content="Course project website, in a clean academic style, for a robot arm that catches a swinging foam rocket. Visitors read pages on design, implementation, results and the team, with figures, tables and videos. A review copy with items to confirm marked in yellow." name="claude:search"/>
 <meta content="EECS C106A Fall 2026, Team 28: a UR7e robot arm that tracks, predicts and catches a swinging foam rocket using a single wrist camera." name="description"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -27,11 +26,11 @@
 </div>
 <details>
 <summary>A.1 System diagram: nodes, topics and cables</summary>
-<figure><img alt="Full system diagram: wrist camera, perception node, main catcher node with Kalman filter, state machine and controller, UR driver and gripper" loading="lazy" src="assets/img/figures/1_system.svg"/><figcaption><b>Figure A1.</b> Full system diagram, with every topic, service and transform lookup.</figcaption></figure>
+<figure><img alt="Full system diagram: wrist camera, perception node, main catcher node with Kalman filter, state machine and controller, UR driver and gripper" loading="lazy" src="assets/img/figures/1_system.svg"/><figcaption><b>Figure A1.</b> Detailed system diagram showing the main topics, services and transform lookups.</figcaption></figure>
 </details>
 <details>
 <summary>A.2 State machine with every transition</summary>
-<figure><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, BRAKE, HOLD, INSPECT, RELEASE, DOCK, STOP" loading="lazy" src="assets/img/figures/4_state_machine.svg"/><figcaption><b>Figure A2.</b> Complete state machine with all transition conditions. Any state can stop the arm; losing the rocket returns to search.</figcaption></figure>
+<figure><img alt="State machine: SEARCH, TRACK, APPROACH, CLOSE, VERIFY, BRAKE, HOLD, INSPECT, RELEASE, DOCK, STOP" loading="lazy" src="assets/img/figures/4_state_machine.svg"/><figcaption><b>Figure A2.</b> Detailed state machine with the main transitions. Any state can stop the arm; losing the rocket returns to search.</figcaption></figure>
 </details>
 </section>
 <section class="s full" id="B">
@@ -45,7 +44,7 @@
 </section>
 <section class="s full" id="C">
 <div class="text">
-<h2>C. Simulation results</h2>
+<h2>C. Preliminary simulation results</h2>
 </div>
 <details>
 <summary>C.1 Catch rate vs swing size</summary>
@@ -58,7 +57,7 @@
 </div>
 </details>
 <details>
-<summary>C.3 MuJoCo catch rates</summary><p><span class="chk" title="To confirm before submitting">To confirm: these 20-run rates (8 cm swing 20/20) disagree with the 300-trial Results numbers (8 cm swing 64%) and with Figure A4</span></p>
+<summary>C.3 MuJoCo catch rates</summary><p>The 20-run MuJoCo summary reports 20/20 for the 8 cm swing. The amplitude sweep reports about 57% and the 300-trial comparison reports 64%. The trial conditions and original outputs are needed to explain the differences.</p>
 <div class="tbl"><table>
 <thead><tr><th>Scenario (20 runs each)</th><th class="r">Caught</th><th class="r">First try</th><th class="r">Wrongly thought it held</th></tr></thead>
 <tbody>
@@ -76,7 +75,7 @@
 <h2>D. Codebase</h2>
 </div>
 <details><summary>D.1 Repository</summary>
-<p><a href="https://github.com/majedalfaraj/eecs106a-proj">github.com/majedalfaraj/eecs106a-proj</a> <span class="chk">To confirm: the repo is public and the final code is merged to main</span></p>
+<p><a href="https://github.com/majedalfaraj/eecs106a-proj">github.com/majedalfaraj/eecs106a-proj</a> (GitHub access may be required). The reproducible estimator check uses commit <a href="https://github.com/majedalfaraj/eecs106a-proj/tree/61b4670643bf9741ec20e50b4c720e328970a420">61b4670</a>. <span class="chk">Confirm that course staff can access the code.</span></p>
 <p>One ROS 2 package, <code>rocket_catcher</code>.</p></details>
 <details><summary>D.2 Module map</summary>
 <h3>From the course labs</h3>
@@ -103,7 +102,7 @@
 <p>Build the package and source the workspace.</p>
 <pre>colcon build --packages-select rocket_catcher
 source install/setup.bash</pre>
-<p>Start the camera, perception and transforms.</p>
+<p>First bring up the robot driver and start External Control according to the course Lab 7 instructions. Then start the camera, perception and transforms.</p>
 <pre>ros2 launch rocket_catcher bringup.launch.py rocket_color:=pink launch_rviz:=false</pre>
 <p>Tune the colour range once per rocket or lighting change.</p>
 <pre>ros2 run rocket_catcher hsv_tuner --ros-args -p color:=pink</pre>
@@ -120,21 +119,17 @@ source install/setup.bash</pre>
 <section class="s full" id="E">
 <div class="text">
 <h2>E. References</h2>
+<p>AI-assisted editing and figure preparation were used in preparing parts of this website. Figures and text distinguish illustrations, simulations and hardware observations.</p>
 </div>
 <details open=""><summary>E.1 References</summary>
 <div class="tbl"><table><thead><tr><th>Area</th><th>Reference</th><th>Used for</th></tr></thead><tbody>
 <tr><td>Perception</td><td>EECS C106A Lab 5 handout</td><td>Perception node, HSV tuner and launch files.</td></tr>
 <tr><td>Perception</td><td>Intel RealSense D400 series datasheet</td><td>Minimum depth range, which sets the 7 cm blind zone.</td></tr>
-<tr><td>Perception</td><td><span class="chk">To add</span></td><td></td></tr>
-<tr><td>State estimation</td><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Modelling the target as a pendulum and estimating its suspension point inside the Kalman filter.</td></tr>
-<tr><td>State estimation</td><td><span class="chk">To add</span></td><td></td></tr>
-<tr><td>Catch planning</td><td><span class="chk">To add</span></td><td></td></tr>
-<tr><td>Control</td><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Sizing the proportional gain from the measured delay and leaving out the derivative term.</td></tr>
+<tr><td>State estimation</td><td>T. A. Myhre, O. Egeland, "Tracking a swinging target with a robot manipulator using visual sensing," <i>Modeling, Identification and Control</i> 37(1):53–62, 2016. <a href="https://doi.org/10.4173/mic.2016.1.5">doi:10.4173/mic.2016.1.5</a></td><td>Physics-based tracking of swinging objects and prediction across sensing delays. The paper uses a particle filter; our implementation uses a linear Kalman filter with a moving pivot.</td></tr>
+<tr><td>Control</td><td>S. Skogestad, "Simple analytic rules for model reduction and PID controller tuning," <i>J. Process Control</i> 13:291–309, 2003. <a href="https://doi.org/10.1016/S0959-1524(02)00062-8">doi:10.1016/S0959-1524(02)00062-8</a></td><td>Initial proportional gain using the SIMC tuning rule. The derivative term was removed after observing vibration during lab testing.</td></tr>
 <tr><td>Control</td><td>Y. Nakamura, H. Hanafusa, "Inverse kinematic solutions with singularity robustness for robot manipulator control," <i>ASME J. Dyn. Sys., Meas., Control</i> 108(3):163–171, 1986. <a href="https://doi.org/10.1115/1.3143764">doi:10.1115/1.3143764</a></td><td>Damped least squares for the Jacobian inverse.</td></tr>
 <tr><td>Control</td><td>EECS C106A Lab 7 handout</td><td>Forward kinematics, Jacobian and velocity controller.</td></tr>
-<tr><td>Control</td><td><span class="chk">To add</span></td><td></td></tr>
 <tr><td>Software and hardware</td><td>ROS 2 documentation</td><td>Velocity controller interface and TF lookups at an image timestamp.</td></tr>
-<tr><td>Software and hardware</td><td><span class="chk">To add</span></td><td></td></tr>
 </tbody></table></div></details></section>
 <section class="s full" id="F">
 <div class="text">
