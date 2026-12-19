@@ -18,7 +18,7 @@
 <div>
 <h1>Results</h1>
 <p>The final system catches the rocket on the real arm while it hangs still, while it swings on the line, and while the rod is moved by hand. After each close it backs off to check the grasp, and if a miss is detected, it reopens and tries again without any input from us. Once it is holding the rocket, one key press has it lower the rocket onto the table and let go.</p>
-<p>How often it succeeds depends on how predictable the motion is. From our informal lab observations, a still rocket or gentle swing was caught at least four times out of five. Larger swings were caught about half the time, and irregular hand motion about 20–33% of the time. The table below summarises this, and the videos show each case. The Introduction page also features the SpaceX-style test.</p>
+<p>How often it succeeds depends on how predictable the motion is. From our informal lab observations, a still rocket or gentle swing was caught at least four times out of five. Larger swings were caught about half the time, and irregular hand motion about 20–33% of the time. The table below summarises this, and the videos show each case. The descending-rocket clip is our SpaceX-style test.</p>
 </div>
 </div>
 
@@ -60,7 +60,7 @@
 <section class="s" id="4c">
 <div class="text">
 <h2>Simulation</h2>
-<p>The figures below are preliminary simulation summaries. The original scripts, trial settings, raw outputs and error-bar calculation need to accompany them. Appendix C.3 reports a separate 20-run-per-scenario summary with different rates for the 8 cm swing.</p>
+<p>The figures below are preliminary simulation results. Appendix C.3 reports a separate set of 20 runs per scenario, which gave a different rate for the 8 cm swing.</p>
 <p>This earlier comparison was reported as 300 simulated trials per motion type using the lab speed and acceleration limits. It catches a still rocket every time, a 4 cm swing 99% of the time, and an 8 cm swing 64% of the time. A rocket moved by hand is caught 33% of the time, the lowest of all, because abrupt pivot motion departs from the assumed model.</p>
 <p>The simulation and the real arm agree on the order of difficulty, from a still rocket to a hand-moved one. Colour detection and contact are modelled ideally in simulation, so its rates sit above the real arm's, and we use it to compare motions. This is separate from the closed-loop unit test described in Implementation, which only checks that a simulated catch succeeds. More clips and results are in <a href="appendix.html#C">Appendix C</a>.</p>
 </div>
